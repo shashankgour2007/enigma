@@ -3,7 +3,7 @@ import { ExternalLink, KeyRound, Newspaper, RefreshCw, ShieldCheck } from 'lucid
 import { api } from '../utils/api';
 import ScamCheckerPanel from './ScamCheckerPanel';
 
-export default function ExploreView() {
+export default function ExploreView({ lang = 'en' }) {
   const [newsData, setNewsData] = useState(null);
   const [loadingNews, setLoadingNews] = useState(true);
   const [apiSettings, setApiSettings] = useState(null);
@@ -14,6 +14,8 @@ export default function ExploreView() {
     safeBrowsingKey: ''
   });
   const [savedBanner, setSavedBanner] = useState('');
+
+  const isHi = lang === 'hi';
 
   const loadExploreData = async () => {
     setLoadingNews(true);
@@ -35,7 +37,11 @@ export default function ExploreView() {
   const handleSaveKeys = async (e) => {
     e.preventDefault();
     await api.saveApiSettings(keysForm);
-    setSavedBanner('Optional free API keys saved! Re-fetching settings...');
+    setSavedBanner(
+      isHi
+        ? 'वैकल्पिक मुफ्त API कुंजियां सहेज ली गईं!'
+        : 'Optional free API keys saved! Re-fetching settings...'
+    );
     setKeysForm({ geminiApiKey: '', groqApiKey: '', newsdataApiKey: '', safeBrowsingKey: '' });
     await loadExploreData();
     setTimeout(() => setSavedBanner(''), 4000);
@@ -46,26 +52,41 @@ export default function ExploreView() {
       <div className="view-banner">
         <div>
           <span className="mode-badge-pill">
-            Live India <span>Intelligence Hub</span>
+            {isHi ? (
+              <>
+                लाइव भारत <span>इंटेलिजेंस हब</span>
+              </>
+            ) : (
+              <>
+                Live India <span>Intelligence Hub</span>
+              </>
+            )}
           </span>
-          <h2>Multi-API Scam Analyzer, India Verifiers & Cyber Alerts</h2>
+          <h2>
+            {isHi
+              ? 'मल्टी-API स्कैम जांच, बैंक/PIN वेरिफायर और साइबर अलर्ट'
+              : 'Multi-API Scam Analyzer, India Verifiers & Cyber Alerts'}
+          </h2>
           <p>
-            Powered by free Indian & cyber-safety APIs (Google News India RSS, RBI/I4C Advisories, Razorpay Public IFSC, India Post PIN Code, Wikipedia REST, Google DNS-over-HTTPS & RDAP) plus optional free AI keys.
+            {isHi
+              ? 'भारत के मुफ्त सार्वजनिक API (Google News India RSS, RBI/I4C सलाह, Razorpay IFSC, India Post PIN, Wikipedia, Google DNS और RDAP) द्वारा संचालित।'
+              : 'Powered by free Indian & cyber-safety APIs (Google News India RSS, RBI/I4C Advisories, Razorpay Public IFSC, India Post PIN Code, Wikipedia REST, Google DNS-over-HTTPS & RDAP) plus optional free AI keys.'}
           </p>
         </div>
         <button type="button" className="secondary-btn" onClick={loadExploreData}>
-          <RefreshCw size={15} /> Refresh Feeds
+          <RefreshCw size={15} /> {isHi ? 'ताज़ा करें' : 'Refresh Feeds'}
         </button>
       </div>
 
       {/* Multi-API Scam Checker + IFSC + PIN Verifiers */}
-      <ScamCheckerPanel />
+      <ScamCheckerPanel lang={lang} />
 
       {/* Live India Cyber News & Advisories */}
       <div className="card-surface" style={{ marginTop: 20 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
           <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Newspaper size={20} /> Live India Cyber Fraud Alerts & Advisories
+            <Newspaper size={20} />{' '}
+            {isHi ? 'लाइव भारतीय साइबर धोखाधड़ी समाचार व चेतावनियां' : 'Live India Cyber Fraud Alerts & Advisories'}
           </h3>
           {newsData?.sourcesUsed && (
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -88,7 +109,7 @@ export default function ExploreView() {
         </div>
 
         {loadingNews ? (
-          <p>Loading India cyber awareness alerts...</p>
+          <p>{isHi ? 'भारतीय साइबर अलर्ट लोड हो रहे हैं...' : 'Loading India cyber awareness alerts...'}</p>
         ) : (
           <div className="two-col-grid">
             {(newsData?.articles || []).map((art, idx) => (
@@ -131,7 +152,8 @@ export default function ExploreView() {
       <div className="two-col-grid" style={{ marginTop: 20 }}>
         <div className="card-surface">
           <h3 style={{ margin: '0 0 10px', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <ShieldCheck size={19} color="#165e3b" /> Active Free Zero-Key APIs
+            <ShieldCheck size={19} color="#165e3b" />{' '}
+            {isHi ? 'बिना API कुंजी के सक्रिय मुफ्त स्रोत' : 'Active Free Zero-Key APIs'}
           </h3>
           <div style={{ display: 'grid', gap: 8 }}>
             {(apiSettings?.freeBuiltInApis || []).map((item) => (
@@ -148,7 +170,9 @@ export default function ExploreView() {
                 }}
               >
                 <strong>{item.name}</strong>
-                <span style={{ color: '#165e3b', fontWeight: 700 }}>{item.status}</span>
+                <span style={{ color: '#165e3b', fontWeight: 700 }}>
+                  {isHi ? 'सक्रिय (मुफ्त)' : item.status}
+                </span>
               </div>
             ))}
           </div>
@@ -156,10 +180,13 @@ export default function ExploreView() {
 
         <div className="card-surface">
           <h3 style={{ margin: '0 0 6px', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <KeyRound size={19} /> Optional Free-Tier API Keys (Multi-API Boost)
+            <KeyRound size={19} />{' '}
+            {isHi ? 'वैकल्पिक मुफ्त AI / सुरक्षा API कुंजियां' : 'Optional Free-Tier API Keys (Multi-API Boost)'}
           </h3>
           <p style={{ margin: '0 0 12px', fontSize: '0.83rem', color: '#5e5d6b' }}>
-            Already works 100% without keys. Optionally connect free keys (Google AI Studio Gemini, Groq, NewsData.io India, Google Safe Browsing) for extra AI & threat-feed fusion.
+            {isHi
+              ? 'वेबसाइट बिना किसी कुंजी के भी 100% चलती है। अतिरिक्त AI सलाह के लिए आप मुफ्त Gemini, Groq, NewsData.io या Google Safe Browsing कुंजी जोड़ सकते हैं।'
+              : 'Already works 100% without keys. Optionally connect free keys (Google AI Studio Gemini, Groq, NewsData.io India, Google Safe Browsing) for extra AI & threat-feed fusion.'}
           </p>
           <form onSubmit={handleSaveKeys} style={{ display: 'grid', gap: 8 }}>
             <input
@@ -191,7 +218,7 @@ export default function ExploreView() {
               style={{ padding: '9px 12px', borderRadius: 12, border: '1.5px solid rgba(28,28,30,0.16)' }}
             />
             <button type="submit" className="primary-btn">
-              Save Optional Keys
+              {isHi ? 'वैकल्पिक कुंजियां सहेजें' : 'Save Optional Keys'}
             </button>
             {savedBanner && <div style={{ color: '#165e3b', fontWeight: 700, fontSize: '0.84rem' }}>{savedBanner}</div>}
           </form>

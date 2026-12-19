@@ -15,24 +15,28 @@ import { speakText } from '../utils/speech';
 
 const SAMPLE_PROMPTS = [
   {
-    label: 'Electricity Cut SMS',
+    labelEn: 'Electricity Cut SMS',
+    labelHi: 'बिजली कटने का SMS',
     text: 'Dear consumer your electricity power will disconnect tonight at 9.30 pm because previous month bill not update. Call 8927411902 immediately.'
   },
   {
-    label: 'Digital Arrest Call',
+    labelEn: 'Digital Arrest Call',
+    labelHi: 'डिजिटल अरेस्ट कॉल',
     text: 'Your FedEx parcel to Taiwan with drugs was seized by Mumbai Customs. You are under Digital Arrest on WhatsApp video. Do not inform family and transfer ₹2,00,000 to RBI verification account.'
   },
   {
-    label: 'UPI QR Trap',
+    labelEn: 'UPI QR Trap',
+    labelHi: 'UPI QR कोड जाल',
     text: 'Namaste uncle, I am Army officer buying your sofa. Scan this QR code and enter your UPI PIN to receive ₹10,000 advance.'
   },
   {
-    label: 'Fake KYC .APK',
+    labelEn: 'Fake KYC .APK',
+    labelHi: 'नकली KYC .APK',
     text: 'Dear SBI user your YONO account suspended today. Install http://sbi-kyc-verify88.xyz/SBI_KYC.apk immediately.'
   }
 ];
 
-export default function ScamCheckerPanel({ compact = false }) {
+export default function ScamCheckerPanel({ compact = false, lang = 'en' }) {
   const [inputText, setInputText] = useState('');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
@@ -47,6 +51,8 @@ export default function ScamCheckerPanel({ compact = false }) {
   const [pinResult, setPinResult] = useState(null);
   const [pinLoading, setPinLoading] = useState(false);
 
+  const isHi = lang === 'hi';
+
   const handleAnalyze = async (textOverride) => {
     const query = (textOverride ?? inputText).trim();
     if (!query) return;
@@ -54,7 +60,7 @@ export default function ScamCheckerPanel({ compact = false }) {
     setLoading(true);
     setError('');
     try {
-      const data = await api.analyzeContent(query);
+      const data = await api.analyzeContent(query, lang);
       setResult(data);
     } catch (err) {
       setError(err.message);
@@ -97,22 +103,26 @@ export default function ScamCheckerPanel({ compact = false }) {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
           <div>
             <span className="mode-badge-pill" style={{ fontSize: '0.82rem', padding: '5px 12px' }}>
-              <Sparkles size={14} /> Multi-API <span>Scam Checker</span>
+              <Sparkles size={14} /> {isHi ? 'मल्टी-API' : 'Multi-API'} <span>{isHi ? 'स्कैम जांच' : 'Scam Checker'}</span>
             </span>
-            <h3 style={{ margin: '8px 0 4px' }}>Paste Any Suspicious SMS, WhatsApp Message, or Link</h3>
+            <h3 style={{ margin: '8px 0 4px' }}>
+              {isHi
+                ? 'कोई भी संदिग्ध SMS, WhatsApp संदेश या लिंक यहां पेस्ट करें'
+                : 'Paste Any Suspicious SMS, WhatsApp Message, or Link'}
+            </h3>
           </div>
         </div>
 
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '10px 0' }}>
           {SAMPLE_PROMPTS.map((sample) => (
             <button
-              key={sample.label}
+              key={sample.labelEn}
               type="button"
               className="filter-pill"
               style={{ fontSize: '0.76rem', padding: '5px 11px' }}
               onClick={() => handleAnalyze(sample.text)}
             >
-              Try: {sample.label}
+              {isHi ? `उदाहरण: ${sample.labelHi}` : `Try: ${sample.labelEn}`}
             </button>
           ))}
         </div>
@@ -121,7 +131,11 @@ export default function ScamCheckerPanel({ compact = false }) {
           rows={compact ? 3 : 4}
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
-          placeholder="Example: 'Dear customer your SBI PAN KYC expired, click bit.ly/...' or paste a suspicious URL..."
+          placeholder={
+            isHi
+              ? "उदाहरण: 'आपका SBI PAN KYC समाप्त हो गया है, bit.ly/... पर क्लिक करें' या कोई संदिग्ध लिंक पेस्ट करें..."
+              : "Example: 'Dear customer your SBI PAN KYC expired, click bit.ly/...' or paste a suspicious URL..."
+          }
           style={{
             width: '100%',
             borderRadius: 16,
@@ -134,7 +148,9 @@ export default function ScamCheckerPanel({ compact = false }) {
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, gap: 10, flexWrap: 'wrap' }}>
           <span style={{ fontSize: '0.78rem', color: '#5e5d6b' }}>
-            Uses India Scam Engine + Google DNS-over-HTTPS + RDAP Registry + optional Gemini/Groq/Safe Browsing
+            {isHi
+              ? 'भारत स्कैम इंजन + Google DNS + RDAP रजिस्ट्री + वैकल्पिक Gemini/Groq/Safe Browsing से जांच'
+              : 'Uses India Scam Engine + Google DNS-over-HTTPS + RDAP Registry + optional Gemini/Groq/Safe Browsing'}
           </span>
           <button
             type="button"
@@ -143,7 +159,13 @@ export default function ScamCheckerPanel({ compact = false }) {
             onClick={() => handleAnalyze()}
           >
             <SearchCheck size={17} />
-            {loading ? 'Checking Multiple APIs...' : 'Check Safety Now'}
+            {loading
+              ? isHi
+                ? 'कई API से जांच हो रही है...'
+                : 'Checking Multiple APIs...'
+              : isHi
+                ? 'अभी सुरक्षा जांचें'
+                : 'Check Safety Now'}
           </button>
         </div>
 
@@ -180,25 +202,26 @@ export default function ScamCheckerPanel({ compact = false }) {
 
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <span className="pill-btn" style={{ cursor: 'default' }}>
-                  Risk Score: {result.riskScore}/100
+                  {isHi ? `जोखिम स्कोर: ${result.riskScore}/100` : `Risk Score: ${result.riskScore}/100`}
                 </span>
                 <button
                   type="button"
                   className="pill-btn"
                   onClick={() =>
                     speakText(
-                      `${result.verdict}. ${result.redFlags.join('. ')}. Guidance: ${result.elderGuidance.join('. ')}`
+                      `${result.verdict}. ${result.redFlags.join('. ')}. ${result.elderGuidance.join('. ')}`,
+                      { lang: isHi ? 'hi-IN' : 'en-IN' }
                     )
                   }
                 >
-                  <Volume2 size={15} /> Listen
+                  <Volume2 size={15} /> {isHi ? 'सुनें' : 'Listen'}
                 </button>
               </div>
             </div>
 
             {result.redFlags?.length > 0 && (
               <div style={{ marginTop: 10 }}>
-                <strong>Detected Clues:</strong>
+                <strong>{isHi ? 'पहचाने गए सुराग:' : 'Detected Clues:'}</strong>
                 <ul style={{ margin: '6px 0 0', paddingLeft: 20 }}>
                   {result.redFlags.map((f, i) => (
                     <li key={i}>{f}</li>
@@ -210,13 +233,26 @@ export default function ScamCheckerPanel({ compact = false }) {
             {result.domainReports?.length > 0 && (
               <div style={{ marginTop: 10, background: 'rgba(255,255,255,0.75)', padding: 10, borderRadius: 12 }}>
                 <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  <Globe size={15} /> Live Domain Check:
+                  <Globe size={15} /> {isHi ? 'लाइव वेबसाइट/डोमेन जांच:' : 'Live Domain Check:'}
                 </strong>
                 {result.domainReports.map((d) => (
                   <div key={d.hostname} style={{ fontSize: '0.86rem', marginTop: 4 }}>
-                    <code>{d.hostname}</code> — DNS Resolves:{' '}
-                    <strong>{d.resolves === null ? 'Unknown' : d.resolves ? 'Yes' : 'No'}</strong>
-                    {d.domainAgeDays !== null && ` • Registered ${d.domainAgeDays} days ago`}
+                    <code>{d.hostname}</code> — DNS:{' '}
+                    <strong>
+                      {d.resolves === null
+                        ? isHi
+                          ? 'अज्ञात'
+                          : 'Unknown'
+                        : d.resolves
+                          ? isHi
+                            ? 'सक्रिय'
+                            : 'Yes'
+                          : isHi
+                            ? 'निष्क्रिय'
+                            : 'No'}
+                    </strong>
+                    {d.domainAgeDays !== null &&
+                      (isHi ? ` • ${d.domainAgeDays} दिन पुरानी` : ` • Registered ${d.domainAgeDays} days ago`)}
                   </div>
                 ))}
               </div>
@@ -224,13 +260,13 @@ export default function ScamCheckerPanel({ compact = false }) {
 
             {result.aiInsight && (
               <div style={{ marginTop: 10, background: '#ffffff', padding: 12, borderRadius: 12 }}>
-                <strong>✨ {result.aiInsight.provider} Elder Summary:</strong>
+                <strong>✨ {result.aiInsight.provider}:</strong>
                 <p style={{ margin: '4px 0 0' }}>{result.aiInsight.text}</p>
               </div>
             )}
 
             <div style={{ marginTop: 10 }}>
-              <strong>What To Tell Parents / Grandparents:</strong>
+              <strong>{isHi ? 'माता-पिता / दादा-दादी को क्या सलाह दें:' : 'What To Tell Parents / Grandparents:'}</strong>
               <ul style={{ margin: '6px 0 0', paddingLeft: 20 }}>
                 {result.elderGuidance.map((g, i) => (
                   <li key={i}>{g}</li>
@@ -264,17 +300,19 @@ export default function ScamCheckerPanel({ compact = false }) {
           {/* Free Razorpay Public IFSC Verifier */}
           <div className="card-surface">
             <h4 style={{ margin: '0 0 6px', display: 'flex', alignItems: 'center', gap: 7 }}>
-              <Building2 size={18} /> Free Indian Bank IFSC Verifier
+              <Building2 size={18} /> {isHi ? 'मुफ्त भारतीय बैंक IFSC जांच' : 'Free Indian Bank IFSC Verifier'}
             </h4>
             <p style={{ margin: '0 0 10px', fontSize: '0.84rem', color: '#5e5d6b' }}>
-              Verify if a bank IFSC shared by a caller or buyer is real (powered by Razorpay Public IFSC API).
+              {isHi
+                ? 'किसी कॉलर या खरीदार द्वारा दिए गए बैंक IFSC की असलियत जांचें (Razorpay Public IFSC API)।'
+                : 'Verify if a bank IFSC shared by a caller or buyer is real (powered by Razorpay Public IFSC API).'}
             </p>
             <form onSubmit={handleVerifyIfsc} style={{ display: 'flex', gap: 8 }}>
               <input
                 type="text"
                 value={ifscInput}
                 onChange={(e) => setIfscInput(e.target.value)}
-                placeholder="e.g., SBIN0000691"
+                placeholder={isHi ? 'जैसे: SBIN0000691' : 'e.g., SBIN0000691'}
                 style={{
                   flex: 1,
                   padding: '9px 12px',
@@ -283,7 +321,7 @@ export default function ScamCheckerPanel({ compact = false }) {
                 }}
               />
               <button type="submit" className="primary-btn" disabled={ifscLoading}>
-                {ifscLoading ? '...' : 'Verify'}
+                {ifscLoading ? '...' : isHi ? 'जांचें' : 'Verify'}
               </button>
             </form>
             {ifscResult && (
@@ -304,17 +342,19 @@ export default function ScamCheckerPanel({ compact = false }) {
           {/* Free India Post PIN Code Verifier */}
           <div className="card-surface">
             <h4 style={{ margin: '0 0 6px', display: 'flex', alignItems: 'center', gap: 7 }}>
-              <MapPin size={18} /> Free India Post PIN Code Verifier
+              <MapPin size={18} /> {isHi ? 'मुफ्त इंडिया पोस्ट PIN कोड जांच' : 'Free India Post PIN Code Verifier'}
             </h4>
             <p style={{ margin: '0 0 10px', fontSize: '0.84rem', color: '#5e5d6b' }}>
-              Check suspicious courier/seller sender addresses using the official India Post API.
+              {isHi
+                ? 'संदिग्ध कूरियर या विक्रेता का पता इंडिया पोस्ट के आधिकारिक API से जांचें।'
+                : 'Check suspicious courier/seller sender addresses using the official India Post API.'}
             </p>
             <form onSubmit={handleVerifyPin} style={{ display: 'flex', gap: 8 }}>
               <input
                 type="text"
                 value={pinInput}
                 onChange={(e) => setPinInput(e.target.value)}
-                placeholder="e.g., 110001"
+                placeholder={isHi ? 'जैसे: 110001' : 'e.g., 110001'}
                 style={{
                   flex: 1,
                   padding: '9px 12px',
@@ -323,7 +363,7 @@ export default function ScamCheckerPanel({ compact = false }) {
                 }}
               />
               <button type="submit" className="primary-btn" disabled={pinLoading}>
-                {pinLoading ? '...' : 'Verify'}
+                {pinLoading ? '...' : isHi ? 'जांचें' : 'Verify'}
               </button>
             </form>
             {pinResult && (
@@ -331,7 +371,7 @@ export default function ScamCheckerPanel({ compact = false }) {
                 {pinResult.valid ? (
                   <>
                     <strong>✅ {pinResult.offices[0]?.district}, {pinResult.offices[0]?.state}</strong>
-                    <div>Post Offices: {pinResult.offices.map((o) => o.name).join(', ')}</div>
+                    <div>{isHi ? 'डाकघर:' : 'Post Offices:'} {pinResult.offices.map((o) => o.name).join(', ')}</div>
                     <div style={{ fontSize: '0.78rem', color: '#5e56c7' }}>{pinResult.source}</div>
                   </>
                 ) : (

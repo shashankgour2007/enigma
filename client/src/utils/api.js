@@ -24,8 +24,8 @@ export const api = {
   getVideos: () => request('/videos'),
   getGuides: () => request('/guides'),
   getIndiaNews: () => request('/india-news'),
-  analyzeContent: (text) =>
-    request('/analyze', { method: 'POST', body: JSON.stringify({ text }) }),
+  analyzeContent: (text, lang = 'en') =>
+    request('/analyze', { method: 'POST', body: JSON.stringify({ text, lang }) }),
   verifyIfsc: (code) => request(`/verify/ifsc/${encodeURIComponent(code)}`),
   verifyPincode: (pin) => request(`/verify/pincode/${encodeURIComponent(pin)}`),
   getFamily: () => request('/family'),

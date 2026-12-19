@@ -12,6 +12,7 @@ import {
   HelpCircle,
   Home,
   Landmark,
+  Languages,
   Lightbulb,
   MessageCircleWarning,
   PhoneCall,
@@ -29,6 +30,7 @@ import {
 } from 'lucide-react';
 import { api } from './utils/api';
 import { speakText, stopSpeaking } from './utils/speech';
+import { UI, catLabel, scamField } from './i18n/uiStrings';
 import ScamDetailModal from './components/ScamDetailModal';
 import ScamCheckerPanel from './components/ScamCheckerPanel';
 import ChallengesView from './components/ChallengesView';
@@ -47,15 +49,22 @@ const CATEGORIES = [
 ];
 
 const CHECKLIST_ITEMS = [
-  { id: 'tip-today', label: 'Read & share today’s safety tip', points: 20, icon: Lightbulb },
-  { id: 'save-1930', label: 'Save 1930 helpline on elder’s phone', points: 20, icon: PhoneCall },
-  { id: 'teach-one-scam', label: 'Explain 1 major scam together', points: 20, icon: BookOpen },
-  { id: 'quiz-challenge', label: 'Solve 1 identify-the-scam quiz', points: 20, icon: ShieldAlert }
+  { id: 'tip-today', points: 20, icon: Lightbulb },
+  { id: 'save-1930', points: 20, icon: PhoneCall },
+  { id: 'teach-one-scam', points: 20, icon: BookOpen },
+  { id: 'quiz-challenge', points: 20, icon: ShieldAlert }
 ];
 
 const EMOJI_CHOICES = ['👵🏽', '👴🏽', '👩🏽', '👨🏽', '🧑🏽‍💻', '👧🏽', '👦🏽'];
 
 export default function App() {
+  const [lang, setLang] = useState(() => {
+    try {
+      return localStorage.getItem('cybermitra_lang') === 'hi' ? 'hi' : 'en';
+    } catch {
+      return 'en';
+    }
+  });
   const [activeTab, setActiveTab] = useState('home'); // home | progress | explore | scams | help | challenges
   const [canvasMode, setCanvasMode] = useState('map'); // map | checker | daily
   const [helpSubTab, setHelpSubTab] = useState('videos'); // videos | guides
@@ -83,6 +92,19 @@ export default function App() {
   const [newMemberRelation, setNewMemberRelation] = useState('Grandparent');
   const [newMemberEmoji, setNewMemberEmoji] = useState('👵🏽');
   const [loading, setLoading] = useState(true);
+
+  const isHi = lang === 'hi';
+  const t = UI[lang];
+
+  const handleSetLang = (nextLang) => {
+    stopSpeaking();
+    setLang(nextLang);
+    try {
+      localStorage.setItem('cybermitra_lang', nextLang);
+    } catch {
+      // ignore storage failure
+    }
+  };
 
   const loadAll = useCallback(async () => {
     try {
@@ -132,14 +154,18 @@ export default function App() {
     return scams.filter((s) => {
       const catOk = selectedCategory === 'All' || s.category === selectedCategory;
       const q = scamSearch.trim().toLowerCase();
+      const view = scamField(s, lang);
       const qOk =
         !q ||
         s.name.toLowerCase().includes(q) ||
         s.shortTag.toLowerCase().includes(q) ||
-        s.simpleExplanation.toLowerCase().includes(q);
+        s.simpleExplanation.toLowerCase().includes(q) ||
+        view.name.toLowerCase().includes(q) ||
+        view.shortTag.toLowerCase().includes(q) ||
+        view.simpleExplanation.toLowerCase().includes(q);
       return catOk && qOk;
     });
-  }, [scams, selectedCategory, scamSearch]);
+  }, [scams, selectedCategory, scamSearch, lang]);
 
   const handleSelectMember = async (memberId) => {
     const res = await api.setActiveMember(memberId);
@@ -187,15 +213,27 @@ export default function App() {
   };
 
   const navItems = [
-    { id: 'home', label: 'Home', icon: Home },
-    { id: 'progress', label: 'Progress', icon: TrendingUp },
-    { id: 'explore', label: 'Explore', icon: Compass },
-    { id: 'scams', label: '20 Scams', icon: BookOpen },
-    { id: 'help', label: 'Guides & Video', icon: HelpCircle }
+    { id: 'home', label: t.nav.home, icon: Home },
+    { id: 'progress', label: t.nav.progress, icon: TrendingUp },
+    { id: 'explore', label: t.nav.explore, icon: Compass },
+    { id: 'scams', label: t.nav.scams, icon: BookOpen },
+    { id: 'help', label: t.nav.help, icon: HelpCircle }
   ];
 
   const featuredPaletteScams = scams.slice(0, 3);
   const popularDockScams = scams.slice(0, 10);
+
+  const tipObj = dailyTip?.todayTip
+    ? isHi && dailyTip.todayTip.hi
+      ? { ...dailyTip.todayTip, ...dailyTip.todayTip.hi }
+      : dailyTip.todayTip
+    : null;
+
+  const weekObj = scamOfWeek?.spotlight
+    ? isHi && scamOfWeek.spotlight.hi
+      ? { ...scamOfWeek.spotlight, ...scamOfWeek.spotlight.hi }
+      : scamOfWeek.spotlight
+    : null;
 
   return (
     <div className={`app-viewport ${elderLargeText ? 'elder-large-text' : ''}`}>
@@ -239,20 +277,69 @@ export default function App() {
           </nav>
 
           <div className="header-actions">
+            {/* Site-Wide English / Hindi Toggle */}
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                background: '#ecebf7',
+                padding: 3,
+                borderRadius: 999,
+                border: '1.5px solid rgba(28, 28, 30, 0.12)',
+                gap: 2
+              }}
+              role="group"
+              aria-label="Language switcher"
+            >
+              <Languages size={14} className="hide-sm" style={{ marginLeft: 6, marginRight: 2 }} />
+              <button
+                type="button"
+                onClick={() => handleSetLang('en')}
+                style={{
+                  border: 'none',
+                  borderRadius: 999,
+                  padding: '5px 9px',
+                  fontWeight: 800,
+                  fontSize: '0.76rem',
+                  cursor: 'pointer',
+                  background: lang === 'en' ? '#1c1c1e' : 'transparent',
+                  color: lang === 'en' ? '#fae38c' : '#5e5d6b'
+                }}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSetLang('hi')}
+                style={{
+                  border: 'none',
+                  borderRadius: 999,
+                  padding: '5px 10px',
+                  fontWeight: 800,
+                  fontSize: '0.76rem',
+                  cursor: 'pointer',
+                  background: lang === 'hi' ? '#1c1c1e' : 'transparent',
+                  color: lang === 'hi' ? '#fae38c' : '#5e5d6b'
+                }}
+              >
+                हिन्दी
+              </button>
+            </div>
+
             <button
               type="button"
               className={`pill-btn ${elderLargeText ? 'active-toggle' : ''}`}
               onClick={() => setElderLargeText((v) => !v)}
-              title="Increase text size for grandparents & parents"
+              title={isHi ? 'बड़े अक्षर (बुजुर्गों के लिए)' : 'Increase text size for grandparents & parents'}
             >
-              Aa+ <span className="hide-sm">Elder Text</span>
+              Aa+ <span className="hide-sm">{t.elderText}</span>
             </button>
 
             <button
               type="button"
               className="icon-circle-btn"
               onClick={() => setShowSpotlightModal(true)}
-              title="Scam of the Week & Daily Safety Tip"
+              title={t.spotlightModal.title}
             >
               <Bell size={18} />
               <span className="notif-dot" />
@@ -262,7 +349,7 @@ export default function App() {
               type="button"
               className="avatar-chip"
               onClick={() => setActiveTab('progress')}
-              title="Switch or view active family member"
+              title={isHi ? 'परिवार का सक्रिय सदस्य बदलें' : 'Switch or view active family member'}
             >
               <span className="avatar-emoji" style={{ background: activeMember.avatarBg || '#fae38c' }}>
                 {activeMember.emoji}
@@ -277,8 +364,7 @@ export default function App() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: '0.88rem' }}>
             <PhoneCall size={17} color="#fae38c" />
             <span>
-              <strong>India Cyber Helpline: 1930</strong> — Call within 1 hour of any online fraud • Report at{' '}
-              <strong>cybercrime.gov.in</strong>
+              <strong>1930</strong> — {t.helplineText}
             </span>
           </div>
           <div className="helpline-badges">
@@ -288,7 +374,7 @@ export default function App() {
               style={{ border: 'none', cursor: 'pointer', background: '#fae38c', color: '#1c1c1e' }}
               onClick={() => setActiveTab('challenges')}
             >
-              🎯 Play Identify-the-Scam
+              {t.playQuizBtn}
             </button>
             <button
               type="button"
@@ -299,14 +385,14 @@ export default function App() {
                 setHelpSubTab('guides');
               }}
             >
-              📥 Printable Fridge Card
+              {t.fridgeCardBtn}
             </button>
           </div>
         </div>
 
         {loading ? (
           <div className="card-surface" style={{ marginTop: 24, textAlign: 'center', padding: 40 }}>
-            Loading CyberMitra Family Academy...
+            {isHi ? 'CyberMitra परिवार अकादमी लोड हो रही है...' : 'Loading CyberMitra Family Academy...'}
           </div>
         ) : (
           <>
@@ -326,16 +412,18 @@ export default function App() {
                       <div className="bento-icon-circle">
                         <Search size={20} />
                       </div>
-                      <h3>Scam Check</h3>
-                      <p>Check any SMS, link, or caller claim in seconds!</p>
+                      <h3>{t.bento.checkTitle}</h3>
+                      <p>{t.bento.checkSub}</p>
                     </div>
 
                     <div className="bento-card lavender" onClick={() => setActiveTab('progress')}>
                       <div className="bento-icon-circle">
                         <TrendingUp size={20} />
                       </div>
-                      <h3>Family Progress</h3>
-                      <p>{activeMember.points || 0} pts • Track lessons together.</p>
+                      <h3>{t.bento.progressTitle}</h3>
+                      <p>
+                        {activeMember.points || 0} {t.bento.progressSubSuffix}
+                      </p>
                     </div>
 
                     <div
@@ -348,28 +436,28 @@ export default function App() {
                       <div className="bento-icon-circle">
                         <BookOpen size={20} />
                       </div>
-                      <h3>20 Major Scams</h3>
-                      <p>Simple guides & real Indian examples.</p>
+                      <h3>{t.bento.scamsTitle}</h3>
+                      <p>{t.bento.scamsSub}</p>
                     </div>
 
                     <div className="bento-card charcoal" onClick={() => setActiveTab('challenges')}>
                       <div className="bento-icon-circle">
                         <Sparkles size={20} />
                       </div>
-                      <h3>Spot the Scam</h3>
-                      <p>Interactive quiz to train parents & elders.</p>
+                      <h3>{t.bento.spotTitle}</h3>
+                      <p>{t.bento.spotSub}</p>
                     </div>
                   </div>
 
-                  {/* Family Circle Strip (Like Reference "10 members") */}
+                  {/* Family Circle Strip */}
                   <div>
                     <div className="section-head-row">
-                      <h4>{familyState.members.length} family members</h4>
+                      <h4>{t.familyMembersCount(familyState.members.length)}</h4>
                       <button
                         type="button"
                         className="add-circle-btn"
                         onClick={() => setShowAddMember(true)}
-                        title="Add grandparent, parent, or family member"
+                        title={t.addMember.title}
                       >
                         <Plus size={16} />
                       </button>
@@ -394,7 +482,7 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Daily Family Checklist (Like Reference "+20 points") */}
+                  {/* Daily Family Checklist */}
                   <div className="checklist-stack">
                     {CHECKLIST_ITEMS.map((item) => {
                       const Icon = item.icon;
@@ -409,8 +497,8 @@ export default function App() {
                             <Icon size={18} />
                           </div>
                           <div className="checklist-text">
-                            <div className="checklist-title">{item.label}</div>
-                            <div className="checklist-pts">+{item.points} points</div>
+                            <div className="checklist-title">{t.checklist[item.id]}</div>
+                            <div className="checklist-pts">{t.pointsLabel(item.points)}</div>
                           </div>
                           <div className={`check-box ${checked ? 'checked' : ''}`}>
                             {checked && <Check size={14} strokeWidth={3} />}
@@ -425,7 +513,7 @@ export default function App() {
                 <div className="canvas-panel">
                   <div className="canvas-toolbar">
                     <div className="mode-badge-pill">
-                      <span>Teach</span> Mode
+                      <span>{t.canvas.teach}</span> {t.canvas.mode}
                     </div>
 
                     <div className="mode-switcher">
@@ -434,21 +522,21 @@ export default function App() {
                         className={`mode-tab ${canvasMode === 'map' ? 'active' : ''}`}
                         onClick={() => setCanvasMode('map')}
                       >
-                        Visual Map
+                        {t.canvas.visualMap}
                       </button>
                       <button
                         type="button"
                         className={`mode-tab ${canvasMode === 'checker' ? 'active' : ''}`}
                         onClick={() => setCanvasMode('checker')}
                       >
-                        AI Scam Check
+                        {t.canvas.aiCheck}
                       </button>
                       <button
                         type="button"
                         className={`mode-tab ${canvasMode === 'daily' ? 'active' : ''}`}
                         onClick={() => setCanvasMode('daily')}
                       >
-                        Daily Tip & Week
+                        {t.canvas.dailyWeek}
                       </button>
                     </div>
 
@@ -456,7 +544,7 @@ export default function App() {
                       <button
                         type="button"
                         className="icon-circle-btn"
-                        title="Search 20 scams"
+                        title={t.nav.scams}
                         onClick={() => setActiveTab('scams')}
                       >
                         <Search size={16} />
@@ -464,12 +552,12 @@ export default function App() {
                       <button
                         type="button"
                         className="icon-circle-btn"
-                        title="Read today’s safety tip aloud for grandparents"
+                        title={t.canvas.listen}
                         onClick={() => {
-                          if (dailyTip?.todayTip) {
-                            speakText(
-                              `Today's Digital Safety Tip: ${dailyTip.todayTip.title}. ${dailyTip.todayTip.tip}`
-                            );
+                          if (tipObj) {
+                            speakText(`${tipObj.title}. ${tipObj.tip}`, {
+                              lang: isHi ? 'hi-IN' : 'en-IN'
+                            });
                           }
                         }}
                       >
@@ -478,7 +566,7 @@ export default function App() {
                       <button
                         type="button"
                         className="icon-circle-btn"
-                        title="Reset to Visual Map"
+                        title={t.canvas.visualMap}
                         onClick={() => {
                           stopSpeaking();
                           setCanvasMode('map');
@@ -494,7 +582,7 @@ export default function App() {
                     <div className="mindmap-stage">
                       <div className="mindmap-graph">
                         <div className="map-root-node">
-                          <span>20 DAY-TO-DAY SCAMS</span>
+                          <span>{t.canvas.rootNode}</span>
                           <span
                             style={{
                               width: 22,
@@ -514,9 +602,9 @@ export default function App() {
 
                         <div className="map-center-hub">
                           <ShieldCheck size={28} color="#fae38c" />
-                          <strong style={{ fontSize: '0.9rem' }}>Family Cyber Shield</strong>
-                          <span style={{ fontSize: '0.74rem', color: '#d5d4f7' }}>
-                            Tap any scam group to teach elders
+                          <strong style={{ fontSize: '0.9rem' }}>{t.canvas.hubTitle}</strong>
+                          <span style={{ fontSize: '0.74rem', color: '#d5d4f7', textAlign: 'center' }}>
+                            {t.canvas.hubSub}
                           </span>
                         </div>
 
@@ -532,88 +620,91 @@ export default function App() {
                               >
                                 <span className="map-node-plus">+</span>
                                 <CatIcon size={20} />
-                                <div className="map-node-title">{cat.name}</div>
-                                <div className="map-node-count">{count} scams</div>
+                                <div className="map-node-title">{catLabel(cat.name, lang)}</div>
+                                <div className="map-node-count">{t.canvas.scamsCount(count)}</div>
                               </div>
                             );
                           })}
                         </div>
                       </div>
 
-                      {/* Floating Side Quick-Pick Palette (Matches Reference Right Cards) */}
+                      {/* Floating Side Quick-Pick Palette */}
                       <div className="floating-palette">
                         <div style={{ fontSize: '0.76rem', fontWeight: 800, color: '#5e56c7' }}>
-                          TOP ALERTS FOR ELDERS
+                          {t.canvas.topAlerts}
                         </div>
-                        {featuredPaletteScams.map((scam) => (
-                          <div
-                            key={scam.id}
-                            className="palette-card"
-                            style={{ background: scam.accent }}
-                            onClick={() => setSelectedScam(scam)}
-                          >
-                            <div className="palette-card-title">{scam.shortTag}</div>
-                            <div className="palette-card-sub">{scam.name}</div>
-                          </div>
-                        ))}
+                        {featuredPaletteScams.map((scam) => {
+                          const view = scamField(scam, lang);
+                          return (
+                            <div
+                              key={scam.id}
+                              className="palette-card"
+                              style={{ background: scam.accent }}
+                              onClick={() => setSelectedScam(scam)}
+                            >
+                              <div className="palette-card-title">{view.shortTag}</div>
+                              <div className="palette-card-sub">{view.name}</div>
+                            </div>
+                          );
+                        })}
                         <button
                           type="button"
                           className="primary-btn"
                           style={{ width: '100%', padding: '9px 10px', fontSize: '0.8rem' }}
                           onClick={() => setActiveTab('help')}
                         >
-                          <Video size={15} /> Video Tutorials
+                          <Video size={15} /> {t.canvas.videoTutorialsBtn}
                         </button>
                       </div>
                     </div>
                   )}
 
-                  {canvasMode === 'checker' && <ScamCheckerPanel compact />}
+                  {canvasMode === 'checker' && <ScamCheckerPanel compact lang={lang} />}
 
                   {canvasMode === 'daily' && (
                     <div style={{ display: 'grid', gap: 14, minWidth: 0, width: '100%' }}>
-                      {dailyTip?.todayTip && (
+                      {tipObj && (
                         <div className="card-surface" style={{ background: '#fff9df', borderColor: '#f4cc4d' }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                             <span className="severity-tag" style={{ background: '#1c1c1e', color: '#fae38c' }}>
-                              ☀️ DAILY DIGITAL SAFETY TIP • {dailyTip.dateLabel}
+                              {t.canvas.dailyTipTag} • {isHi ? dailyTip.dateLabelHi : dailyTip.dateLabel}
                             </span>
                             <button
                               type="button"
                               className="pill-btn"
                               onClick={() =>
-                                speakText(`${dailyTip.todayTip.title}. ${dailyTip.todayTip.tip}`)
+                                speakText(`${tipObj.title}. ${tipObj.tip}`, {
+                                  lang: isHi ? 'hi-IN' : 'en-IN'
+                                })
                               }
                             >
-                              <Volume2 size={14} /> Listen
+                              <Volume2 size={14} /> {t.canvas.listen}
                             </button>
                           </div>
-                          <h3 style={{ margin: '10px 0 6px' }}>{dailyTip.todayTip.title}</h3>
-                          <p style={{ margin: '0 0 8px' }}>{dailyTip.todayTip.tip}</p>
+                          <h3 style={{ margin: '10px 0 6px' }}>{tipObj.title}</h3>
+                          <p style={{ margin: '0 0 8px' }}>{tipObj.tip}</p>
                           <div style={{ background: '#fff', padding: 10, borderRadius: 12, fontSize: '0.88rem' }}>
-                            <strong>👨‍👩‍👧 Family Action Today:</strong> {dailyTip.todayTip.familyAction}
+                            <strong>{t.canvas.familyActionToday}</strong> {tipObj.familyAction}
                           </div>
                         </div>
                       )}
 
-                      {scamOfWeek && (
+                      {weekObj && (
                         <div className="card-surface" style={{ background: '#ffffff' }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-                            <span className="severity-tag severity-Critical">
-                              🚨 SCAM OF THE WEEK
-                            </span>
+                            <span className="severity-tag severity-Critical">{t.canvas.scamOfWeekTag}</span>
                             <button
                               type="button"
                               className="secondary-btn"
                               onClick={() => setSelectedScam(scamOfWeek.scam)}
                             >
-                              Open Full Lesson
+                              {t.canvas.openFullLesson}
                             </button>
                           </div>
-                          <h3 style={{ margin: '10px 0 6px' }}>{scamOfWeek.spotlight.headline}</h3>
-                          <p style={{ margin: '0 0 8px', fontSize: '0.92rem' }}>{scamOfWeek.spotlight.whyNow}</p>
+                          <h3 style={{ margin: '10px 0 6px' }}>{weekObj.headline}</h3>
+                          <p style={{ margin: '0 0 8px', fontSize: '0.92rem' }}>{weekObj.whyNow}</p>
                           <div style={{ background: '#f5f4fc', padding: 10, borderRadius: 12, fontSize: '0.88rem' }}>
-                            <strong>💬 Dinner-Table Question:</strong> {scamOfWeek.spotlight.dinnerQuestion}
+                            <strong>{t.canvas.dinnerQuestion}</strong> {weekObj.dinnerQuestion}
                           </div>
                         </div>
                       )}
@@ -623,7 +714,7 @@ export default function App() {
                   {/* Bottom Popular Scams Dock */}
                   <div className="popular-dock">
                     <div className="popular-dock-title">
-                      <span>Quick-Jump: Popular Day-to-Day Scams</span>
+                      <span>{t.canvas.quickJump}</span>
                       <button
                         type="button"
                         style={{
@@ -635,20 +726,23 @@ export default function App() {
                         }}
                         onClick={() => setActiveTab('scams')}
                       >
-                        See all 20 →
+                        {t.canvas.seeAll20}
                       </button>
                     </div>
                     <div className="popular-icons-row">
-                      {popularDockScams.map((s) => (
-                        <button
-                          key={s.id}
-                          type="button"
-                          className="popular-chip-btn"
-                          onClick={() => setSelectedScam(s)}
-                        >
-                          #{s.id} {s.shortTag}
-                        </button>
-                      ))}
+                      {popularDockScams.map((s) => {
+                        const view = scamField(s, lang);
+                        return (
+                          <button
+                            key={s.id}
+                            type="button"
+                            className="popular-chip-btn"
+                            onClick={() => setSelectedScam(s)}
+                          >
+                            #{s.id} {view.shortTag}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
@@ -661,13 +755,10 @@ export default function App() {
                 <div className="view-banner">
                   <div>
                     <span className="mode-badge-pill">
-                      20 Major <span>Day-to-Day Scams</span>
+                      {t.scamsView.badge1} <span>{t.scamsView.badge2}</span>
                     </span>
-                    <h2>Simple Lessons to Teach Parents & Grandparents</h2>
-                    <p>
-                      Click any scam to see its <strong>simple explanation</strong>, <strong>how scammers approach victims</strong>,{' '}
-                      <strong>warning signs</strong>, <strong>realistic Indian example</strong>, and <strong>what to do</strong>.
-                    </p>
+                    <h2>{t.scamsView.title}</h2>
+                    <p>{t.scamsView.desc}</p>
                   </div>
                   <div className="search-bar-box" style={{ maxWidth: 340 }}>
                     <Search size={18} color="#5e5d6b" />
@@ -675,7 +766,7 @@ export default function App() {
                       type="text"
                       value={scamSearch}
                       onChange={(e) => setScamSearch(e.target.value)}
-                      placeholder="Search UPI, Digital Arrest, KYC, FedEx..."
+                      placeholder={t.scamsView.searchPlaceholder}
                     />
                   </div>
                 </div>
@@ -686,7 +777,7 @@ export default function App() {
                     className={`filter-pill ${selectedCategory === 'All' ? 'active' : ''}`}
                     onClick={() => setSelectedCategory('All')}
                   >
-                    All ({scams.length})
+                    {catLabel('All', lang)} ({scams.length})
                   </button>
                   {CATEGORIES.map((cat) => (
                     <button
@@ -695,7 +786,7 @@ export default function App() {
                       className={`filter-pill ${selectedCategory === cat.name ? 'active' : ''}`}
                       onClick={() => setSelectedCategory(cat.name)}
                     >
-                      {cat.name}
+                      {catLabel(cat.name, lang)}
                     </button>
                   ))}
                 </div>
@@ -703,25 +794,33 @@ export default function App() {
                 <div className="scams-grid">
                   {filteredScams.map((scam) => {
                     const completed = activeMember.completedScams?.includes(scam.id);
+                    const view = scamField(scam, lang);
                     return (
                       <div key={scam.id} className="scam-card" onClick={() => setSelectedScam(scam)}>
                         <div>
                           <div className="scam-card-top">
                             <span className={`severity-tag severity-${scam.severity}`}>
-                              #{scam.id} • {scam.severity}
+                              #{scam.id} •{' '}
+                              {isHi
+                                ? scam.severity === 'Critical'
+                                  ? 'अति गंभीर'
+                                  : scam.severity === 'High'
+                                    ? 'उच्च'
+                                    : 'मध्यम'
+                                : scam.severity}
                             </span>
                             {completed && (
                               <span style={{ fontSize: '0.76rem', fontWeight: 800, color: '#165e3b' }}>
-                                ✅ Learned
+                                {t.scamsView.learned}
                               </span>
                             )}
                           </div>
-                          <h3 style={{ margin: '10px 0 4px', fontSize: '1.08rem' }}>{scam.name}</h3>
+                          <h3 style={{ margin: '10px 0 4px', fontSize: '1.08rem' }}>{view.name}</h3>
                           <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#5e56c7', marginBottom: 8 }}>
-                            {scam.category} • {scam.shortTag}
+                            {view.categoryLabel} • {view.shortTag}
                           </div>
                           <p style={{ margin: 0, fontSize: '0.88rem', color: '#454454' }}>
-                            {scam.simpleExplanation}
+                            {view.simpleExplanation}
                           </p>
                         </div>
 
@@ -733,11 +832,14 @@ export default function App() {
                             justifyContent: 'space-between',
                             alignItems: 'center',
                             fontSize: '0.82rem',
-                            fontWeight: 800
+                            fontWeight: 800,
+                            gap: 8
                           }}
                         >
-                          <span>Golden Rule: {scam.preventionRule}</span>
-                          <span style={{ color: '#5e56c7' }}>Open →</span>
+                          <span>
+                            {t.scamsView.goldenRule} {view.preventionRule}
+                          </span>
+                          <span style={{ color: '#5e56c7', whiteSpace: 'nowrap' }}>{t.scamsView.open}</span>
                         </div>
                       </div>
                     );
@@ -750,6 +852,7 @@ export default function App() {
             {activeTab === 'challenges' && (
               <ChallengesView
                 challenges={challenges}
+                lang={lang}
                 solvedIds={activeMember.solvedChallenges || []}
                 onSolveChallenge={(id, pts) => recordProgress('challenge', id, pts)}
                 activeMemberName={activeMember.name}
@@ -763,13 +866,14 @@ export default function App() {
                 activeMember={activeMember}
                 totals={familyState.totals}
                 familyReports={familyState.familyReports || []}
+                lang={lang}
                 onSelectMember={handleSelectMember}
                 onSubmitReport={handleSubmitFamilyReport}
               />
             )}
 
             {/* EXPLORE & LIVE INDIA APIs VIEW */}
-            {activeTab === 'explore' && <ExploreView />}
+            {activeTab === 'explore' && <ExploreView lang={lang} />}
 
             {/* HELP VIEW: VIDEO TUTORIALS + DOWNLOADABLE GUIDES */}
             {activeTab === 'help' && (
@@ -777,12 +881,10 @@ export default function App() {
                 <div className="view-banner">
                   <div>
                     <span className="mode-badge-pill">
-                      Videos & <span>Printable Guides</span>
+                      {t.helpView.badge1} <span>{t.helpView.badge2}</span>
                     </span>
-                    <h2>Beginner Video Walkthroughs & Downloadable Family Guides</h2>
-                    <p>
-                      Watch step-by-step interactive demonstrations with voice narration, or download large-font safety sheets to print and stick on the fridge!
-                    </p>
+                    <h2>{t.helpView.title}</h2>
+                    <p>{t.helpView.desc}</p>
                   </div>
                   <div className="mode-switcher" style={{ background: '#ffffff' }}>
                     <button
@@ -791,7 +893,7 @@ export default function App() {
                       onClick={() => setHelpSubTab('videos')}
                     >
                       <Video size={14} style={{ verticalAlign: 'middle', marginRight: 5 }} />
-                      Video Tutorials ({videos.length})
+                      {t.helpView.videosTab(videos.length)}
                     </button>
                     <button
                       type="button"
@@ -799,7 +901,7 @@ export default function App() {
                       onClick={() => setHelpSubTab('guides')}
                     >
                       <FileDown size={14} style={{ verticalAlign: 'middle', marginRight: 5 }} />
-                      Safety Guides ({guides.length})
+                      {t.helpView.guidesTab(guides.length)}
                     </button>
                   </div>
                 </div>
@@ -807,12 +909,15 @@ export default function App() {
                 {helpSubTab === 'videos' ? (
                   <VideoTutorialsView
                     videos={videos}
+                    lang={lang}
+                    onChangeLang={handleSetLang}
                     watchedIds={activeMember.watchedVideos || []}
                     onMarkWatched={(id) => recordProgress('video', id, 20)}
                   />
                 ) : (
                   <SafetyGuidesView
                     guides={guides}
+                    lang={lang}
                     downloadedIds={activeMember.downloadedGuides || []}
                     onTrackDownload={(id) => recordProgress('guide', id, 15)}
                   />
@@ -846,6 +951,7 @@ export default function App() {
       {selectedScam && (
         <ScamDetailModal
           scam={selectedScam}
+          lang={lang}
           onClose={() => setSelectedScam(null)}
           isCompleted={activeMember.completedScams?.includes(selectedScam.id)}
           onMarkCompleted={(id) => recordProgress('scam', id, 15)}
@@ -858,28 +964,26 @@ export default function App() {
         <div className="modal-backdrop" onClick={() => setShowAddMember(false)}>
           <div className="modal-card" style={{ maxWidth: 460 }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 style={{ margin: 0 }}>Add Family Member</h3>
+              <h3 style={{ margin: 0 }}>{t.addMember.title}</h3>
               <button type="button" className="icon-circle-btn" onClick={() => setShowAddMember(false)}>
                 <X size={18} />
               </button>
             </div>
-            <p style={{ color: '#5e5d6b', fontSize: '0.88rem' }}>
-              Add your parent, grandparent, aunt, or uncle to track their cyber safety lessons together.
-            </p>
+            <p style={{ color: '#5e5d6b', fontSize: '0.88rem' }}>{t.addMember.desc}</p>
             <form onSubmit={handleAddMember} style={{ display: 'grid', gap: 12 }}>
               <input
                 type="text"
                 required
                 value={newMemberName}
                 onChange={(e) => setNewMemberName(e.target.value)}
-                placeholder="Name (e.g., Bua ji, Dadu)"
+                placeholder={t.addMember.namePlaceholder}
                 style={{ padding: '10px 12px', borderRadius: 12, border: '1.5px solid rgba(28,28,30,0.18)' }}
               />
               <input
                 type="text"
                 value={newMemberRelation}
                 onChange={(e) => setNewMemberRelation(e.target.value)}
-                placeholder="Relation (e.g., Grandmother, Father)"
+                placeholder={t.addMember.relationPlaceholder}
                 style={{ padding: '10px 12px', borderRadius: 12, border: '1.5px solid rgba(28,28,30,0.18)' }}
               />
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -903,7 +1007,7 @@ export default function App() {
                 ))}
               </div>
               <button type="submit" className="primary-btn">
-                Add to Family Circle
+                {t.addMember.submit}
               </button>
             </form>
           </div>
@@ -916,29 +1020,31 @@ export default function App() {
           <div className="modal-card" style={{ maxWidth: 620 }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Calendar size={20} /> Daily Safety Tip & Scam of the Week
+                <Calendar size={20} /> {t.spotlightModal.title}
               </h3>
               <button type="button" className="icon-circle-btn" onClick={() => setShowSpotlightModal(false)}>
                 <X size={18} />
               </button>
             </div>
 
-            {dailyTip?.todayTip && (
+            {tipObj && (
               <div className="detail-section" style={{ background: '#fff9df', borderColor: '#f4cc4d' }}>
-                <h4>☀️ Today’s Digital Safety Tip ({dailyTip.dateLabel})</h4>
-                <div style={{ fontWeight: 800, marginBottom: 4 }}>{dailyTip.todayTip.title}</div>
-                <p style={{ margin: '0 0 6px' }}>{dailyTip.todayTip.tip}</p>
+                <h4>
+                  {t.spotlightModal.todayTip} ({isHi ? dailyTip.dateLabelHi : dailyTip.dateLabel})
+                </h4>
+                <div style={{ fontWeight: 800, marginBottom: 4 }}>{tipObj.title}</div>
+                <p style={{ margin: '0 0 6px' }}>{tipObj.tip}</p>
                 <div style={{ fontSize: '0.86rem' }}>
-                  <strong>Family Action:</strong> {dailyTip.todayTip.familyAction}
+                  <strong>{t.spotlightModal.familyAction}</strong> {tipObj.familyAction}
                 </div>
               </div>
             )}
 
-            {scamOfWeek && (
+            {weekObj && (
               <div className="detail-section" style={{ background: '#fde2e1', borderColor: '#f5bcbc' }}>
-                <h4 style={{ color: '#a62626' }}>🚨 Scam of the Week</h4>
-                <div style={{ fontWeight: 800, marginBottom: 4 }}>{scamOfWeek.spotlight.headline}</div>
-                <p style={{ margin: '0 0 8px' }}>{scamOfWeek.spotlight.whyNow}</p>
+                <h4 style={{ color: '#a62626' }}>{t.spotlightModal.scamOfWeek}</h4>
+                <div style={{ fontWeight: 800, marginBottom: 4 }}>{weekObj.headline}</div>
+                <p style={{ margin: '0 0 8px' }}>{weekObj.whyNow}</p>
                 <button
                   type="button"
                   className="primary-btn"
@@ -947,7 +1053,7 @@ export default function App() {
                     setSelectedScam(scamOfWeek.scam);
                   }}
                 >
-                  <Award size={16} /> Read Full Lesson & Teach Family
+                  <Award size={16} /> {t.spotlightModal.readLesson}
                 </button>
               </div>
             )}

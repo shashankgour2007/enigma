@@ -4,6 +4,7 @@ import { speakText } from '../utils/speech';
 
 export default function ChallengesView({
   challenges,
+  lang = 'en',
   solvedIds,
   onSolveChallenge,
   activeMemberName
@@ -11,8 +12,11 @@ export default function ChallengesView({
   const [index, setIndex] = useState(0);
   const [selectedGuess, setSelectedGuess] = useState(null); // true = Scam, false = Safe
 
-  const current = challenges[index];
-  if (!current) return null;
+  const raw = challenges[index];
+  if (!raw) return null;
+
+  const isHi = lang === 'hi';
+  const current = isHi && raw.hi ? { ...raw, ...raw.hi } : raw;
 
   const alreadySolved = solvedIds.includes(current.id);
   const answered = selectedGuess !== null;
@@ -35,11 +39,25 @@ export default function ChallengesView({
       <div className="view-banner">
         <div>
           <span className="mode-badge-pill">
-            Spot the <span>Scam Lab</span>
+            {isHi ? (
+              <>
+                स्कैम <span>पहचान लैब</span>
+              </>
+            ) : (
+              <>
+                Spot the <span>Scam Lab</span>
+              </>
+            )}
           </span>
-          <h2>Interactive Identify-the-Scam Challenges</h2>
+          <h2>
+            {isHi
+              ? 'इंटरैक्टिव "स्कैम पहचानो" अभ्यास'
+              : 'Interactive Identify-the-Scam Challenges'}
+          </h2>
           <p>
-            Practice together with parents & grandparents! Read or listen to each real-life Indian SMS, WhatsApp, or call—and decide if it is <strong>Scam</strong> or <strong>Safe</strong>.
+            {isHi
+              ? 'माता-पिता व दादा-दादी के साथ अभ्यास करें! हर वास्तविक SMS, WhatsApp या कॉल को पढ़ें/सुनें और तय करें कि यह स्कैम है या सुरक्षित।'
+              : 'Practice together with parents & grandparents! Read or listen to each real-life Indian SMS, WhatsApp, or call—and decide if it is Scam or Safe.'}
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -47,7 +65,7 @@ export default function ChallengesView({
             <Trophy size={20} color="#d97706" />
             <div>
               <div style={{ fontWeight: 800 }}>
-                {solvedIds.length} / {challenges.length} Solved
+                {solvedIds.length} / {challenges.length} {isHi ? 'हल किए' : 'Solved'}
               </div>
               <div style={{ fontSize: '0.75rem', color: '#5e5d6b' }}>{activeMemberName}</div>
             </div>
@@ -76,23 +94,29 @@ export default function ChallengesView({
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
           <div>
             <span className="severity-tag severity-Medium">
-              {current.channel} • {current.difficulty} • +{current.points} pts
+              {current.channel} • {current.difficulty} • +{current.points} {isHi ? 'अंक' : 'pts'}
             </span>
             <h3 style={{ margin: '8px 0 2px', fontSize: '1.25rem' }}>{current.title}</h3>
           </div>
           <button
             type="button"
             className="pill-btn"
-            onClick={() => speakText(`${current.title}. Message from ${current.sender}: ${current.message}`)}
+            onClick={() =>
+              speakText(`${current.title}. ${current.message}`, {
+                lang: isHi ? 'hi-IN' : 'en-IN'
+              })
+            }
           >
-            <Volume2 size={16} /> Read Aloud
+            <Volume2 size={16} /> {isHi ? 'सुनें' : 'Read Aloud'}
           </button>
         </div>
 
         {/* Simulated Phone Message Card */}
         <div className="realistic-mock-box" style={{ marginTop: 14 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', color: '#c8c6da' }}>
-            <span>From: {current.sender}</span>
+            <span>
+              {isHi ? 'भेजने वाला:' : 'From:'} {current.sender}
+            </span>
             <span>{current.channel}</span>
           </div>
           <div className="realistic-bubble" style={{ fontSize: '1.05rem', lineHeight: 1.55 }}>
@@ -120,7 +144,7 @@ export default function ChallengesView({
               gap: 8
             }}
           >
-            <ShieldAlert size={20} /> 🚨 It’s a SCAM!
+            <ShieldAlert size={20} /> {isHi ? '🚨 यह स्कैम (धोखा) है!' : '🚨 It’s a SCAM!'}
           </button>
           <button
             type="button"
@@ -140,7 +164,7 @@ export default function ChallengesView({
               gap: 8
             }}
           >
-            <CheckCircle2 size={20} /> ✅ Looks SAFE
+            <CheckCircle2 size={20} /> {isHi ? '✅ सुरक्षित लग रहा है' : '✅ Looks SAFE'}
           </button>
         </div>
 
@@ -157,16 +181,20 @@ export default function ChallengesView({
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800, fontSize: '1.05rem' }}>
               {isCorrect ? (
                 <>
-                  <CheckCircle2 color="#165e3b" /> Correct! {alreadySolved ? 'Great practice!' : `+${current.points} points earned!`}
+                  <CheckCircle2 color="#165e3b" />{' '}
+                  {isHi
+                    ? `बिल्कुल सही! ${alreadySolved ? 'बहुत बढ़िया अभ्यास!' : `+${current.points} अंक मिले!`}`
+                    : `Correct! ${alreadySolved ? 'Great practice!' : `+${current.points} points earned!`}`}
                 </>
               ) : (
                 <>
-                  <XCircle color="#a62626" /> Good try—let’s check the clues carefully:
+                  <XCircle color="#a62626" />{' '}
+                  {isHi ? 'अच्छा प्रयास—आइए सुराग ध्यान से देखें:' : 'Good try—let’s check the clues carefully:'}
                 </>
               )}
             </div>
             <p style={{ margin: '8px 0' }}>{current.explanation}</p>
-            <strong>Key Clues to Point Out to Elders:</strong>
+            <strong>{isHi ? 'बुजुर्गों को दिखाने वाले मुख्य सुराग:' : 'Key Clues to Point Out to Elders:'}</strong>
             <ul style={{ margin: '6px 0 0', paddingLeft: 20 }}>
               {current.redFlags.map((rf, i) => (
                 <li key={i}>{rf}</li>
@@ -182,7 +210,7 @@ export default function ChallengesView({
             disabled={index === 0}
             onClick={() => goTo(index - 1)}
           >
-            <ChevronLeft size={16} /> Previous
+            <ChevronLeft size={16} /> {isHi ? 'पिछला' : 'Previous'}
           </button>
           <button
             type="button"
@@ -190,7 +218,7 @@ export default function ChallengesView({
             disabled={index === challenges.length - 1}
             onClick={() => goTo(index + 1)}
           >
-            Next Scenario <ChevronRight size={16} />
+            {isHi ? 'अगला सवाल' : 'Next Scenario'} <ChevronRight size={16} />
           </button>
         </div>
       </div>

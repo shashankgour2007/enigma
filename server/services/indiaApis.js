@@ -358,9 +358,13 @@ async function checkGoogleSafeBrowsing(urls, apiKey) {
   }
 }
 
-async function getOptionalAiAdvice(text, localAnalysis, keys) {
+async function getOptionalAiAdvice(text, localAnalysis, keys, lang = 'en') {
+  const langInstruction =
+    lang === 'hi'
+      ? 'Respond in very simple, warm Hindi (Devanagari script) that Indian grandparents can easily understand.'
+      : 'Respond in 3 short, warm, simple English sentences (no jargon).';
   const prompt = `You are CyberMitra, helping an Indian grandchild protect their parents and grandparents from online scams.
-Analyze this suspicious message/situation in 3 short, warm, simple sentences (no jargon):
+Analyze this suspicious message/situation (${langInstruction}):
 Message: "${text.slice(0, 600)}"
 Local risk score: ${localAnalysis.riskScore}/100 (${localAnalysis.verdict}).
 Explain: (1) Why it is risky or safe, (2) What the elder should do right now.`;
@@ -421,80 +425,97 @@ const INDIA_SCAM_RULES = [
     pattern: /digital\s*arrest|cbi|narcotics|mumbai\s*crime|customs\s*seized|trai\s*(disconnect|block)|illegal\s*parcel|fedex.*parcel/i,
     weight: 45,
     matchedCategory: 'Digital Arrest / Fake Police / Customs Scam',
-    flag: 'Mentions Digital Arrest, TRAI/CBI/Customs, or seized illegal parcel—classic intimidation tactic.'
+    flag: 'Mentions Digital Arrest, TRAI/CBI/Customs, or seized illegal parcel—classic intimidation tactic.',
+    flagHi: 'इसमें डिजिटल अरेस्ट, TRAI/CBI/कस्टम या पकड़े गए पार्सल का डर दिखाया गया है—यह नकली पुलिस स्कैम का तरीका है।'
   },
   {
     pattern: /anydesk|teamviewer|quicksupport|rustdesk|screen\s*shar/i,
     weight: 45,
     matchedCategory: 'Remote Screen-Sharing Trap',
-    flag: 'Mentions remote screen-sharing apps (AnyDesk/TeamViewer) that let strangers steal OTPs.'
+    flag: 'Mentions remote screen-sharing apps (AnyDesk/TeamViewer) that let strangers steal OTPs.',
+    flagHi: 'इसमें स्क्रीन-शेयरिंग ऐप (AnyDesk/TeamViewer) का ज़िक्र है जिससे ठग आपके सारे OTP देख सकते हैं।'
   },
   {
     pattern: /\.apk\b/i,
     weight: 50,
     matchedCategory: 'Malicious Android .APK App',
-    flag: 'Contains an `.apk` file—never install apps sent over WhatsApp or SMS.'
+    flag: 'Contains an `.apk` file—never install apps sent over WhatsApp or SMS.',
+    flagHi: 'इसमें `.apk` फाइल है—WhatsApp या SMS से आए ऐसे ऐप कभी इंस्टॉल न करें।'
   },
   {
     pattern: /(scan.*qr|enter.*pin|upi\s*pin).*(receive|accept|credit|cashback|refund|prize)|(receive|accept|get).*(scan.*qr|upi\s*pin)/i,
     weight: 45,
     matchedCategory: 'UPI QR / Collect Request Trap',
-    flag: 'Asks to scan a QR code or enter UPI PIN to RECEIVE money—you never need a PIN to receive funds!'
+    flag: 'Asks to scan a QR code or enter UPI PIN to RECEIVE money—you never need a PIN to receive funds!',
+    flagHi: 'पैसे पाने के लिए QR स्कैन करने या UPI PIN डालने को कहा गया है—पैसे लेने के लिए कभी PIN नहीं लगता!'
   },
   {
     pattern: /(electricity|power|gas).*disconnect|9\.?30\s*pm|previous\s*month\s*bill\s*not\s*update/i,
     weight: 40,
     matchedCategory: 'Utility Disconnection Threat Scam',
-    flag: 'Threatens imminent electricity/gas disconnection tonight to create panic.'
+    flag: 'Threatens imminent electricity/gas disconnection tonight to create panic.',
+    flagHi: 'आज रात बिजली या गैस कटने की धमकी देकर डराने की कोशिश की जा रही है।'
   },
   {
     pattern: /(kyc|pan\s*card|yono|sbi|hdfc|icici).*(suspend|block|freeze|expire|update)|update\s*your\s*(kyc|pan)/i,
     weight: 35,
     matchedCategory: 'Bank KYC / PAN Freeze Phishing',
-    flag: 'Threatens bank account or PAN suspension unless you click a link or update KYC immediately.'
+    flag: 'Threatens bank account or PAN suspension unless you click a link or update KYC immediately.',
+    flagHi: 'बैंक खाता या PAN बंद होने का डर दिखाकर लिंक से KYC अपडेट करने को कहा गया है।'
   },
   {
     pattern: /(kbc|lottery|lucky\s*draw|won\s*₹?\s*\d+\s*lakh|scratch\s*card).*(fee|gst|tax|charge)/i,
     weight: 40,
     matchedCategory: 'Lottery / KBC Fee Scam',
-    flag: 'Promises lottery/KBC prize money while asking for processing fee or tax.'
+    flag: 'Promises lottery/KBC prize money while asking for processing fee or tax.',
+    flagHi: 'लॉटरी या KBC इनाम के नाम पर पहले फीस या टैक्स मांगने का झांसा दिया जा रहा है।'
   },
   {
     pattern: /(part[-\s]*time|like\s*youtube|telegram.*task|earn\s*₹?\s*\d{3,5}\s*\/?\s*day|prepaid\s*task)/i,
     weight: 35,
     matchedCategory: 'Telegram / YouTube Task Job Scam',
-    flag: 'Offers unrealistic daily income for liking videos or Telegram tasks.'
+    flag: 'Offers unrealistic daily income for liking videos or Telegram tasks.',
+    flagHi: 'वीडियो लाइक या Telegram टास्क से रोज़ मोटी कमाई का लालच दिया जा रहा है।'
   },
   {
     pattern: /(phone\s*(fell|broke)|new\s*number|mic\s*not\s*working|friend'?s\s*upi|don'?t\s*call).*(urgent|send|transfer|₹|rs)/i,
     weight: 35,
     matchedCategory: 'WhatsApp Family Impersonation Scam',
-    flag: 'Claims to be family from a new number asking for urgent money without picking up calls.'
+    flag: 'Claims to be family from a new number asking for urgent money without picking up calls.',
+    flagHi: 'नए नंबर से परिवार का सदस्य बनकर बिना कॉल किए तुरंत पैसे मांगे जा रहे हैं।'
   },
   {
     pattern: /\b(cvv|atm\s*pin|share\s*otp|tell\s*me\s*the\s*otp|jeevan\s*pramaan.*otp|reward\s*points\s*expire)\b/i,
     weight: 40,
     matchedCategory: 'OTP / CVV / Reward Points Theft',
-    flag: 'Tries to extract sensitive OTP, CVV, or ATM PIN.'
+    flag: 'Tries to extract sensitive OTP, CVV, or ATM PIN.',
+    flagHi: 'इसमें गुप्त OTP, CVV या ATM PIN निकलवाने की कोशिश की जा रही है।'
   },
   {
     pattern: /(bit\.ly|tinyurl\.com|cutt\.ly|rb\.gy|shorturl)/i,
     weight: 20,
     matchedCategory: 'Shortened Suspicious Link',
-    flag: 'Uses a shortened link that hides the real website destination.'
+    flag: 'Uses a shortened link that hides the real website destination.',
+    flagHi: 'इसमें छोटा लिंक इस्तेमाल किया गया है जो असली वेबसाइट को छुपाता है।'
   },
   {
     pattern: /(guaranteed\s*(profit|return)|ipo\s*allotment|vip\s*(stock|trading)\s*group)/i,
     weight: 35,
     matchedCategory: 'Fake Stock / IPO Investment Group',
-    flag: 'Promises guaranteed stock/IPO returns—illegal under SEBI rules and a hallmark of trading scams.'
+    flag: 'Promises guaranteed stock/IPO returns—illegal under SEBI rules and a hallmark of trading scams.',
+    flagHi: 'शेयर या IPO में पक्के मुनाफे का वादा किया गया है—यह नकली इन्वेस्टमेंट स्कैम की पहचान है।'
   }
 ];
 
-export async function analyzeSuspiciousContent(inputText) {
+export async function analyzeSuspiciousContent(inputText, lang = 'en') {
+  const isHi = lang === 'hi';
   const text = String(inputText || '').trim();
   if (!text) {
-    return { error: 'Please paste a suspicious SMS, WhatsApp message, phone claim, or link to check.' };
+    return {
+      error: isHi
+        ? 'जांचने के लिए कृपया कोई संदिग्ध SMS, WhatsApp संदेश या लिंक पेस्ट करें।'
+        : 'Please paste a suspicious SMS, WhatsApp message, phone claim, or link to check.'
+    };
   }
 
   const keys = getEffectiveApiKeys();
@@ -506,7 +527,7 @@ export async function analyzeSuspiciousContent(inputText) {
   for (const rule of INDIA_SCAM_RULES) {
     if (rule.pattern.test(text)) {
       riskScore += rule.weight;
-      redFlags.push(rule.flag);
+      redFlags.push(isHi ? rule.flagHi : rule.flag);
       matchedCategories.push(rule.matchedCategory);
     }
   }
@@ -514,11 +535,19 @@ export async function analyzeSuspiciousContent(inputText) {
   // Urgency / personal mobile number heuristics
   if (/call\s*(this|on)?\s*(\+91[\s-]?)?[6-9]\d{9}/i.test(text)) {
     riskScore += 15;
-    redFlags.push('Asks you to call a personal 10-digit mobile number instead of an official 1800 toll-free helpline.');
+    redFlags.push(
+      isHi
+        ? 'आधिकारिक 1800 नंबर के बजाय 10-अंकों के निजी मोबाइल नंबर पर कॉल करने को कहा गया है।'
+        : 'Asks you to call a personal 10-digit mobile number instead of an official 1800 toll-free helpline.'
+    );
   }
   if (/within\s*\d+\s*(hour|hr|min)|tonight|immediately|urgent|last\s*chance/i.test(text) && riskScore > 0) {
     riskScore += 10;
-    redFlags.push('Uses artificial time urgency to stop you from checking with family.');
+    redFlags.push(
+      isHi
+        ? 'ताकि आप परिवार से सलाह न ले सकें, नकली जल्दबाजी और समय की धमकी दी जा रही है।'
+        : 'Uses artificial time urgency to stop you from checking with family.'
+    );
   }
 
   const urls = extractUrls(text);
@@ -531,10 +560,18 @@ export async function analyzeSuspiciousContent(inputText) {
       hostname
     );
     if (isOfficialGovOrBank) {
-      redFlags.push(`Domain "${hostname}" matches an official Indian government/bank domain pattern (still verify no typos).`);
+      redFlags.push(
+        isHi
+          ? `डोमेन "${hostname}" सरकारी या बैंक डोमेन जैसा दिखता है (फिर भी स्पेलिंग ध्यान से जांचें)।`
+          : `Domain "${hostname}" matches an official Indian government/bank domain pattern (still verify no typos).`
+      );
     } else {
       riskScore += 15;
-      redFlags.push(`Contains external link "${hostname}"—verify carefully before tapping.`);
+      redFlags.push(
+        isHi
+          ? `इसमें बाहरी लिंक "${hostname}" है—क्लिक करने से पहले सावधानी से जांचें।`
+          : `Contains external link "${hostname}"—verify carefully before tapping.`
+      );
     }
 
     const report = await inspectDomainFreeApis(hostname);
@@ -543,7 +580,11 @@ export async function analyzeSuspiciousContent(inputText) {
     });
     if (report.domainAgeDays !== null && report.domainAgeDays < 90) {
       riskScore += 25;
-      redFlags.push(`RDAP Alert: Domain "${hostname}" is only ${report.domainAgeDays} days old—newly created domains are heavily used in phishing.`);
+      redFlags.push(
+        isHi
+          ? `RDAP अलर्ट: वेबसाइट "${hostname}" सिर्फ ${report.domainAgeDays} दिन पुरानी है—नई बनी साइटें अक्सर फिशिंग के लिए होती हैं।`
+          : `RDAP Alert: Domain "${hostname}" is only ${report.domainAgeDays} days old—newly created domains are heavily used in phishing.`
+      );
     }
     domainReports.push(report);
   }
@@ -554,41 +595,62 @@ export async function analyzeSuspiciousContent(inputText) {
     sourcesUsed.push('Google Safe Browsing API');
     if (safeBrowsing.flagged) {
       riskScore += 50;
-      redFlags.push('Google Safe Browsing flagged this URL as dangerous / phishing!');
+      redFlags.push(
+        isHi
+          ? 'Google Safe Browsing ने इस लिंक को खतरनाक / फिशिंग घोषित किया है!'
+          : 'Google Safe Browsing flagged this URL as dangerous / phishing!'
+      );
     }
   }
 
   riskScore = Math.min(100, riskScore);
-  let verdict = 'Low Risk / Needs Care';
+  let verdict = isHi ? 'कम जोखिम / फिर भी सावधानी रखें' : 'Low Risk / Needs Care';
   let verdictLevel = 'safe';
   if (riskScore >= 55) {
-    verdict = 'HIGH SCAM ALERT — Do Not Respond or Pay';
+    verdict = isHi ? 'खतरनाक स्कैम अलर्ट — जवाब न दें और पैसे न भेजें' : 'HIGH SCAM ALERT — Do Not Respond or Pay';
     verdictLevel = 'danger';
   } else if (riskScore >= 25) {
-    verdict = 'SUSPICIOUS — Verify With Family First';
+    verdict = isHi ? 'संदिग्ध संदेश — पहले परिवार से जांच करवाएं' : 'SUSPICIOUS — Verify With Family First';
     verdictLevel = 'warning';
   } else if (urls.length === 0 && redFlags.length === 0) {
-    verdict = 'No Common Scam Patterns Detected (Still Verify Sender)';
+    verdict = isHi
+      ? 'कोई आम स्कैम पैटर्न नहीं मिला (फिर भी भेजने वाले की जांच करें)'
+      : 'No Common Scam Patterns Detected (Still Verify Sender)';
     verdictLevel = 'safe';
   }
 
   const elderGuidance =
     verdictLevel === 'danger'
-      ? [
-          'Do NOT click any link, scan any QR code, or call any mobile number inside this message.',
-          'Do NOT share OTP, UPI PIN, CVV, or install AnyDesk/APK files.',
-          'Block the sender and report the number on sancharsaathi.gov.in (Chakshu). If money was sent, dial 1930 immediately.'
-        ]
+      ? isHi
+        ? [
+            'किसी भी लिंक पर क्लिक न करें, न QR स्कैन करें और न अंदर दिए मोबाइल नंबर पर कॉल करें।',
+            'OTP, UPI PIN, CVV कभी साझा न करें और AnyDesk या `.apk` ऐप न डालें।',
+            'नंबर को ब्लॉक करें और sancharsaathi.gov.in (Chakshu) पर रिपोर्ट करें। पैसे गए हों तो तुरंत 1930 डायल करें।'
+          ]
+        : [
+            'Do NOT click any link, scan any QR code, or call any mobile number inside this message.',
+            'Do NOT share OTP, UPI PIN, CVV, or install AnyDesk/APK files.',
+            'Block the sender and report the number on sancharsaathi.gov.in (Chakshu). If money was sent, dial 1930 immediately.'
+          ]
       : verdictLevel === 'warning'
-      ? [
-          'Pause before acting—show this message to a trusted family member first.',
-          'Open your bank/utility app directly instead of tapping links inside the message.'
-        ]
-      : [
-          'No glaring scam trigger words matched, but always double-check who sent it and never share OTPs or PINs.'
-        ];
+      ? isHi
+        ? [
+            'जल्दबाजी न करें—पहले परिवार के किसी भरोसेमंद सदस्य को यह संदेश दिखाएं।',
+            'मैसेज के लिंक के बजाय सीधे बैंक या बिजली कंपनी का आधिकारिक ऐप खोलें।'
+          ]
+        : [
+            'Pause before acting—show this message to a trusted family member first.',
+            'Open your bank/utility app directly instead of tapping links inside the message.'
+          ]
+      : isHi
+        ? [
+            'कोई स्पष्ट स्कैम शब्द नहीं मिला, लेकिन भेजने वाले को हमेशा जांचें और OTP या PIN कभी न बताएं।'
+          ]
+        : [
+            'No glaring scam trigger words matched, but always double-check who sent it and never share OTPs or PINs.'
+          ];
 
-  const aiInsight = await getOptionalAiAdvice(text, { riskScore, verdict }, keys);
+  const aiInsight = await getOptionalAiAdvice(text, { riskScore, verdict }, keys, lang);
   if (aiInsight) {
     sourcesUsed.push(aiInsight.provider);
   }

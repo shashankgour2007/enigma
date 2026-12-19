@@ -248,46 +248,67 @@ export const VIDEO_TUTORIALS = [
   {
     id: 'vid-1',
     title: 'How UPI Actually Works (For Parents & Grandparents)',
+    titleHi: 'UPI असल में कैसे काम करता है (माता-पिता और दादा-दादी के लिए)',
     duration: '3 min interactive walkthrough',
     level: 'Beginner',
     category: 'Payments & UPI',
     thumbnailColor: '#fae38c',
     summary:
       'Visual step-by-step demonstration showing the exact difference between Paying Money vs. Receiving Money on PhonePe/GPay.',
+    summaryHi:
+      'PhonePe या Google Pay पर पैसे भेजने और पैसे पाने के बीच का अंतर आसान उदाहरणों के साथ समझें।',
     steps: [
       {
         time: '0:00',
         heading: 'Receiving Money = Zero Action Needed',
+        headingHi: 'पैसे पाने के लिए कुछ भी करने की ज़रूरत नहीं',
         narration:
           'When your grandson or a customer sends you money on UPI, you do NOT need to open a QR scanner, tap "Pay", or type your 4-digit PIN. The money just lands in your bank and you get an SMS.',
+        narrationHi:
+          'जब कोई आपको UPI से पैसे भेजता है, तो आपको न कोई QR कोड स्कैन करना है, न "Pay" दबाना है और न ही अपना UPI PIN डालना है। पैसे अपने-आप आपके बैंक खाते में आ जाते हैं और SMS मिल जाता है।',
         visualMock: {
           badge: 'SAFE RECEIVE',
+          badgeHi: 'सुरक्षित प्राप्ति',
           title: '₹2,000 Received from Rohan',
+          titleHi: 'रोहन से ₹2,000 प्राप्त हुए',
           subtitle: 'Credited automatically • No PIN required',
+          subtitleHi: 'खाते में सीधे जमा • कोई PIN नहीं चाहिए',
           status: 'safe'
         }
       },
       {
         time: '1:05',
         heading: 'The Red Alert Screen: "Enter UPI PIN"',
+        headingHi: 'सावधान! "Enter UPI PIN" स्क्रीन का मतलब पैसे जाना है',
         narration:
           'Any time your phone screen asks for your 4 or 6-digit UPI PIN, STOP and look at the top of the screen. If it says "Sending ₹..." or "Paying to...", money is LEAVING your account!',
+        narrationHi:
+          'जब भी फोन पर 4 या 6 अंकों का UPI PIN मांगा जाए, तो तुरंत रुकें और स्क्रीन के ऊपर पढ़ें। अगर वहां "Sending" या "Paying" लिखा है, तो पैसे आपके खाते से कट रहे हैं, आ नहीं रहे!',
         visualMock: {
           badge: 'DANGER CHECK',
+          badgeHi: 'खतरे की जांच',
           title: 'Sending ₹5,000 to Unknown Merchant',
+          titleHi: 'अनजान व्यक्ति को ₹5,000 भेजे जा रहे हैं',
           subtitle: 'Enter 6-digit UPI PIN • Money leaves YOUR bank',
+          subtitleHi: 'PIN डालते ही आपके बैंक से पैसे कट जाएंगे',
           status: 'danger'
         }
       },
       {
         time: '2:15',
         heading: 'How to Press "Decline" on Collect Requests',
+        headingHi: 'अनजान रिक्वेस्ट पर "Decline" (अस्वीकार) कैसे दबाएं',
         narration:
           'If a stranger sends a "Request Money" popup, simply tap DECLINE and then BLOCK. Practice tapping Decline once with a family member today!',
+        narrationHi:
+          'अगर कोई अनजान व्यक्ति "Request Money" भेजे, तो बिना सोचे "Decline" दबाएं और उस नंबर को ब्लॉक करें। आज परिवार के किसी सदस्य के साथ इसका अभ्यास जरूर करें।',
         visualMock: {
           badge: 'GOLDEN RULE',
+          badgeHi: 'सुनहरा नियम',
           title: 'Tap DECLINE on Unknown Requests',
+          titleHi: 'अनजान रिक्वेस्ट पर DECLINE दबाएं',
           subtitle: 'PIN = Pay Out, NEVER Pay In',
+          subtitleHi: 'PIN सिर्फ पैसे देने के लिए है, लेने के लिए नहीं',
           status: 'tip'
         }
       }
@@ -296,46 +317,67 @@ export const VIDEO_TUTORIALS = [
   {
     id: 'vid-2',
     title: 'Surviving a "Digital Arrest" Fake Police Call in 10 Seconds',
+    titleHi: '"डिजिटल अरेस्ट" (नकली पुलिस कॉल) से 10 सेकंड में कैसे बचें',
     duration: '3 min interactive walkthrough',
     level: 'Beginner',
     category: 'Calls & Impersonation',
     thumbnailColor: '#f7d098',
     summary:
       'See exactly how fake CBI/TRAI callers stage a police video call—and the 3 calm steps to shut them down instantly.',
+    summaryHi:
+      'जानें कि नकली CBI/पुलिस वाले वीडियो कॉल पर कैसे डराते हैं और 3 आसान कदमों में उनसे कैसे बचें।',
     steps: [
       {
         time: '0:00',
         heading: 'How the Trap Starts: Automated Fear Call',
+        headingHi: 'जाल की शुरुआत: डराने वाला रिकॉर्डेड कॉल',
         narration:
           'It begins with a recorded voice saying your mobile number will be blocked in 2 hours or a FedEx parcel has illegal items. Press 1 connects you to a fake officer.',
+        narrationHi:
+          'शुरुआत एक कंप्यूटर आवाज़ से होती है जो कहती है कि आपका सिम 2 घंटे में बंद होगा या आपके नाम का पार्सल पकड़ा गया है। 1 दबाते ही नकली अफसर बात करने लगता है।',
         visualMock: {
           badge: 'STAGE 1: FEAR',
+          badgeHi: 'चरण 1: डर का माहौल',
           title: '"Press 1 — TRAI / Customs Alert"',
+          titleHi: '"1 दबाएं — TRAI / कस्टम चेतावनी"',
           subtitle: 'Designed to make your heart race before you think',
+          subtitleHi: 'ताकि आप घबरा जाएं और सोचने का समय न मिले',
           status: 'danger'
         }
       },
       {
         time: '1:10',
         heading: 'The Fake WhatsApp Video Uniform',
+        headingHi: 'WhatsApp वीडियो पर नकली पुलिस वर्दी का नाटक',
         narration:
           'The scammer switches to WhatsApp or Skype video wearing a khaki uniform in front of a printed police logo. They forbid you from hanging up or calling your children.',
+        narrationHi:
+          'ठग WhatsApp या Skype वीडियो कॉल पर पुलिस की वर्दी पहनकर बैठता है और कहता है कि फोन मत काटना और न ही अपने बच्चों को बताना। यही सबसे बड़ा झूठ है!',
         visualMock: {
           badge: 'STAGE 2: ISOLATION',
+          badgeHi: 'चरण 2: अकेला करना',
           title: '"Do NOT hang up or tell your family!"',
+          titleHi: '"फोन मत काटना और परिवार को मत बताना!"',
           subtitle: 'Real police NEVER arrest or investigate on WhatsApp video',
+          subtitleHi: 'असली पुलिस कभी WhatsApp वीडियो पर जांच या अरेस्ट नहीं करती',
           status: 'danger'
         }
       },
       {
         time: '2:20',
         heading: 'Your 10-Second Defense: Hang Up & Verify',
+        headingHi: 'आपकी 10-सेकंड की सुरक्षा: फोन काटें और परिवार से बात करें',
         narration:
           'Remember: Indian law has ZERO Digital Arrest. Tap the red Hang Up button, block the number, and immediately call your child or 1930.',
+        narrationHi:
+          'याद रखें: भारतीय कानून में "डिजिटल अरेस्ट" नाम की कोई चीज़ नहीं होती। तुरंत लाल बटन दबाकर कॉल काटें और अपने बच्चों या 1930 पर फोन करें।',
         visualMock: {
           badge: 'YOUR SHIELD',
+          badgeHi: 'आपका सुरक्षा कवच',
           title: 'Hang Up -> Call Family -> Report 1930',
+          titleHi: 'कॉल काटें -> परिवार को बताएं -> 1930 पर शिकायत करें',
           subtitle: 'Secrecy is the scammer’s only weapon',
+          subtitleHi: 'बात छुपाना ही ठगों का सबसे बड़ा हथियार है',
           status: 'safe'
         }
       }
@@ -344,46 +386,67 @@ export const VIDEO_TUTORIALS = [
   {
     id: 'vid-3',
     title: 'Spotting Fake Bank KYC & Electricity SMS Links',
+    titleHi: 'नकली बैंक KYC और बिजली बिल कटने के SMS कैसे पहचानें',
     duration: '2.5 min interactive walkthrough',
     level: 'Beginner',
     category: 'Banking & KYC',
     thumbnailColor: '#d5d4f7',
     summary:
       'Learn the 3-second "Sender & Link Inspection" trick that exposes 95% of phishing SMS and WhatsApp messages.',
+    summaryHi:
+      'सिर्फ 3 सेकंड में मैसेज भेजने वाले और लिंक को जांचकर नकली बैंक या बिजली SMS पकड़ना सीखें।',
     steps: [
       {
         time: '0:00',
         heading: 'Check Who Sent the SMS',
+        headingHi: 'सबसे पहले देखें कि SMS किस नंबर से आया है',
         narration:
           'Real Indian banks use short 6-letter codes like VM-HDFCBK or AD-SBIINB. If an account-freeze warning comes from a normal +91 10-digit mobile number, it is fake!',
+        narrationHi:
+          'असली बैंक हमेशा VM-HDFCBK या AD-SBIINB जैसे छोटे नाम से SMS भेजते हैं। अगर खाता बंद होने की धमकी किसी +91 वाले 10 अंकों के मोबाइल नंबर से आए, तो वह 100% नकली है!',
         visualMock: {
           badge: 'CLUE #1: SENDER',
+          badgeHi: 'सुराग #1: भेजने वाला',
           title: '+91 74182 99012 vs. VM-SBIINB',
+          titleHi: '+91 74182 99012 बनाम VM-SBIINB',
           subtitle: 'Personal mobile number = Instant Red Flag',
+          subtitleHi: 'निजी मोबाइल नंबर से बैंक चेतावनी = पक्का धोखा',
           status: 'danger'
         }
       },
       {
         time: '1:00',
         heading: 'Spot Strange Links & .APK Files',
+        headingHi: 'अजीब लिंक और .APK फाइलों से सावधान रहें',
         narration:
           'Never tap shortened links (`bit.ly`) or files ending in `.apk`. An `.apk` file installs a spy app that steals all your OTPs quietly.',
+        narrationHi:
+          'WhatsApp या SMS में आए छोटे लिंक या `.apk` फाइल पर कभी क्लिक न करें। `.apk` फाइल आपके फोन में जासूसी ऐप डाल देती है जो चुपके से सारे OTP चुरा लेती है।',
         visualMock: {
           badge: 'CLUE #2: LINK',
+          badgeHi: 'सुराग #2: नकली फाइल',
           title: 'sbi-kyc-update88.apk',
+          titleHi: 'sbi-kyc-update88.apk',
           subtitle: 'Never install apps from WhatsApp or SMS',
+          subtitleHi: 'WhatsApp या SMS से कभी कोई ऐप इंस्टॉल न करें',
           status: 'danger'
         }
       },
       {
         time: '1:50',
         heading: 'The Safe Habit: Open Official App Directly',
+        headingHi: 'सुरक्षित आदत: सीधे असली बैंक ऐप या ब्रांच जाएं',
         narration:
           'If you ever feel worried about your KYC or power bill, close the SMS and open your bank’s official app from your phone home screen—or visit the branch.',
+        narrationHi:
+          'अगर KYC या बिजली बिल को लेकर चिंता हो, तो SMS बंद करें और सीधे अपने फोन में मौजूद असली बैंक ऐप खोलें या बैंक ब्रांच जाकर पता करें।',
         visualMock: {
           badge: 'SAFE HABIT',
+          badgeHi: 'सही आदत',
           title: 'Delete SMS -> Open Official Bank App',
+          titleHi: 'SMS डिलीट करें -> असली बैंक ऐप खोलें',
           subtitle: 'Zero panic, zero link clicking',
+          subtitleHi: 'न घबराएं, न किसी अनजान लिंक पर क्लिक करें',
           status: 'safe'
         }
       }
@@ -392,46 +455,67 @@ export const VIDEO_TUTORIALS = [
   {
     id: 'vid-4',
     title: 'Locking Your Aadhaar Biometrics & WhatsApp Privacy in 2 Minutes',
+    titleHi: '2 मिनट में अपना आधार बायोमेट्रिक और WhatsApp सुरक्षित करें',
     duration: '3 min practical setup',
     level: 'Practical Setup',
     category: 'Banking & KYC',
     thumbnailColor: '#fae38c',
     summary:
       'A guided setup checklist younger family members can do alongside grandparents right now to block AePS cloning & scam groups.',
+    summaryHi:
+      'दादा-दादी के फोन में तुरंत ये 3 सेटिंग्स चालू करें ताकि अंगूठे की क्लोनिंग और अनजान कॉल्स से सुरक्षा मिले।',
     steps: [
       {
         time: '0:00',
         heading: 'Step 1: Lock Aadhaar Biometrics via mAadhaar',
+        headingHi: 'कदम 1: mAadhaar ऐप से आधार बायोमेट्रिक लॉक करें',
         narration:
           'Open the official mAadhaar app, log in with Aadhaar + OTP, tap "Biometrics Lock" and turn it ON. This blocks unauthorized thumbprint cash withdrawals.',
+        narrationHi:
+          'सरकारी mAadhaar ऐप खोलें, आधार और OTP से लॉगिन करें और "Biometrics Lock" चालू कर दें। इससे कोई आपके नकली अंगूठे का निशान बनाकर पैसे नहीं निकाल पाएगा।',
         visualMock: {
           badge: 'mAADHAAR SHIELD',
+          badgeHi: 'mAadhaar सुरक्षा',
           title: 'Biometric Status: LOCKED',
+          titleHi: 'बायोमेट्रिक स्थिति: लॉक (सुरक्षित)',
           subtitle: 'Unlock for 10 mins only when needed',
+          subtitleHi: 'ज़रूरत पड़ने पर केवल 10 मिनट के लिए अनलॉक करें',
           status: 'safe'
         }
       },
       {
         time: '1:20',
         heading: 'Step 2: Silence Unknown WhatsApp Callers',
+        headingHi: 'कदम 2: WhatsApp पर अनजान कॉल साइलेंट करें',
         narration:
           'In WhatsApp -> Settings -> Privacy -> Calls, turn ON "Silence unknown callers". International scam calls will no longer ring and frighten elders.',
+        narrationHi:
+          'WhatsApp में Settings -> Privacy -> Calls में जाकर "Silence unknown callers" चालू कर दें। अब विदेशी या अनजान ठगों की घंटी बजकर आपको परेशान नहीं करेगी।',
         visualMock: {
           badge: 'WHATSAPP PRIVACY',
+          badgeHi: 'WhatsApp गोपनीयता',
           title: 'Silence Unknown Callers: ON',
+          titleHi: 'अनजान कॉल साइलेंट: चालू',
           subtitle: 'Missed calls still show safely in log',
+          subtitleHi: 'ज़रूरी मिस्ड कॉल फिर भी लिस्ट में दिखती रहेगी',
           status: 'safe'
         }
       },
       {
         time: '2:15',
         heading: 'Step 3: Block Random Group Adds',
+        headingHi: 'कदम 3: अनजान WhatsApp ग्रुप में जुड़ना बंद करें',
         narration:
           'In WhatsApp -> Settings -> Privacy -> Groups, switch from "Everyone" to "My Contacts". Fake IPO & stock tip groups can no longer auto-add you.',
+        narrationHi:
+          'WhatsApp की Settings -> Privacy -> Groups में जाकर "Everyone" से बदलकर "My Contacts" चुनें। अब कोई भी नकली शेयर मार्केट या लॉटरी ग्रुप आपको जोड़ नहीं पाएगा।',
         visualMock: {
           badge: 'GROUP LOCK',
+          badgeHi: 'ग्रुप सुरक्षा',
           title: 'Who can add me to groups: My Contacts',
+          titleHi: 'मुझे ग्रुप में कौन जोड़ सकता है: My Contacts',
           subtitle: 'Stops fake stock & crypto traps',
+          subtitleHi: 'नकली निवेश और स्टॉक ग्रुप से पक्की सुरक्षा',
           status: 'tip'
         }
       }

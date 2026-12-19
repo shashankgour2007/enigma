@@ -7,6 +7,13 @@ import { fileURLToPath } from 'node:url';
 
 import { SCAMS } from './data/scamsData.js';
 import {
+  CHALLENGES_HI,
+  DAILY_TIPS_HI,
+  SAFETY_GUIDES_HI,
+  SCAM_OF_THE_WEEK_HI,
+  SCAMS_HI
+} from './data/hindiData.js';
+import {
   CHALLENGES,
   DAILY_TIPS,
   SAFETY_GUIDES,
@@ -38,10 +45,12 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
+const attachScamHi = (s) => ({ ...s, hi: SCAMS_HI[s.id] || null });
+
 // 20 Major Scams
 app.get('/api/scams', (req, res) => {
   const { category, q } = req.query;
-  let items = SCAMS;
+  let items = SCAMS.map(attachScamHi);
   if (category && category !== 'All') {
     items = items.filter((s) => s.category.toLowerCase() === String(category).toLowerCase());
   }
@@ -52,7 +61,9 @@ app.get('/api/scams', (req, res) => {
         s.name.toLowerCase().includes(query) ||
         s.shortTag.toLowerCase().includes(query) ||
         s.simpleExplanation.toLowerCase().includes(query) ||
-        s.category.toLowerCase().includes(query)
+        s.category.toLowerCase().includes(query) ||
+        (s.hi?.name || '').toLowerCase().includes(query) ||
+        (s.hi?.simpleExplanation || '').toLowerCase().includes(query)
     );
   }
   res.json({ total: items.length, scams: items });
@@ -60,12 +71,12 @@ app.get('/api/scams', (req, res) => {
 
 app.get('/api/scams/:idOrSlug', async (req, res) => {
   const param = req.params.idOrSlug;
-  const scam = SCAMS.find((s) => String(s.id) === param || s.slug === param);
-  if (!scam) {
+  const rawScam = SCAMS.find((s) => String(s.id) === param || s.slug === param);
+  if (!rawScam) {
     return res.status(404).json({ error: 'Scam topic not found' });
   }
-  const wikiContext = await fetchWikipediaContext(scam.wikipediaTopic);
-  res.json({ scam, wikiContext });
+  const wikiContext = await fetchWikipediaContext(rawScam.wikipediaTopic);
+  res.json({ scam: attachScamHi(rawScam), wikiContext });
 });
 
 // Daily Tip & Scam of the Week
@@ -73,22 +84,28 @@ app.get('/api/daily-tip', (_req, res) => {
   const now = new Date();
   const startOfYear = new Date(now.getFullYear(), 0, 0);
   const dayOfYear = Math.floor((now - startOfYear) / 86400000);
-  const todayTip = DAILY_TIPS[dayOfYear % DAILY_TIPS.length];
+  const enrichTip = (t) => ({ ...t, hi: DAILY_TIPS_HI[t.id] || null });
+  const todayTip = enrichTip(DAILY_TIPS[dayOfYear % DAILY_TIPS.length]);
   res.json({
     todayTip,
-    allTips: DAILY_TIPS,
-    dateLabel: now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' })
+    allTips: DAILY_TIPS.map(enrichTip),
+    dateLabel: now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' }),
+    dateLabelHi: now.toLocaleDateString('hi-IN', { weekday: 'long', day: 'numeric', month: 'short' })
   });
 });
 
 app.get('/api/scam-of-the-week', (_req, res) => {
   const featuredScam = SCAMS.find((s) => s.id === SCAM_OF_THE_WEEK.scamId) || SCAMS[1];
-  res.json({ spotlight: SCAM_OF_THE_WEEK, scam: featuredScam });
+  res.json({
+    spotlight: { ...SCAM_OF_THE_WEEK, hi: SCAM_OF_THE_WEEK_HI },
+    scam: attachScamHi(featuredScam)
+  });
 });
 
 // Interactive Challenges, Videos, Downloadable Guides
 app.get('/api/challenges', (_req, res) => {
-  res.json({ total: CHALLENGES.length, challenges: CHALLENGES });
+  const enriched = CHALLENGES.map((c) => ({ ...c, hi: CHALLENGES_HI[c.id] || null }));
+  res.json({ total: enriched.length, challenges: enriched });
 });
 
 app.get('/api/videos', (_req, res) => {
@@ -96,12 +113,15 @@ app.get('/api/videos', (_req, res) => {
 });
 
 app.get('/api/guides', (_req, res) => {
-  res.json({ total: SAFETY_GUIDES.length, guides: SAFETY_GUIDES });
+  const enriched = SAFETY_GUIDES.map((g) => ({ ...g, hi: SAFETY_GUIDES_HI[g.id] || null }));
+  res.json({ total: enriched.length, guides: enriched });
 });
 
 app.get('/api/guides/:id/download', (req, res) => {
-  const guide = SAFETY_GUIDES.find((g) => g.id === req.params.id);
-  if (!guide) return res.status(404).json({ error: 'Guide not found' });
+  const rawGuide = SAFETY_GUIDES.find((g) => g.id === req.params.id);
+  if (!rawGuide) return res.status(404).json({ error: 'Guide not found' });
+  const useHi = req.query.lang === 'hi' && SAFETY_GUIDES_HI[rawGuide.id];
+  const guide = useHi ? { ...rawGuide, ...SAFETY_GUIDES_HI[rawGuide.id] } : rawGuide;
 
   const sectionsHtml = guide.sections
     .map(
@@ -116,10 +136,10 @@ app.get('/api/guides/:id/download', (req, res) => {
     .join('\n');
 
   const html = `<!DOCTYPE html>
-<html lang="en">
+<html lang="${useHi ? 'hi' : 'en'}">
 <head>
   <meta charset="UTF-8" />
-  <title>${guide.title} - CyberMitra Family Guide</title>
+  <title>${guide.title} - CyberMitra</title>
   <style>
     body { font-family: 'Segoe UI', Arial, sans-serif; max-width: 780px; margin: 32px auto; padding: 24px; color: #1c1c1e; background: #faf9fc; line-height: 1.6; }
     .banner { background: #1c1c1e; color: #fae38c; padding: 18px 24px; border-radius: 16px; }
@@ -136,12 +156,18 @@ app.get('/api/guides/:id/download', (req, res) => {
 <body>
   <div class="banner">
     <h1>${guide.title}</h1>
-    <div class="meta">${guide.format} • For: ${guide.audience} • Print & Keep Near Phone or Fridge</div>
+    <div class="meta">${guide.format} • ${useHi ? 'किसके लिए' : 'For'}: ${guide.audience} • ${
+      useHi ? 'प्रिंट करके फ्रिज या फोन के पास रखें' : 'Print & Keep Near Phone or Fridge'
+    }</div>
   </div>
   <div class="desc">${guide.description}</div>
   ${sectionsHtml}
   <div class="footer">
-    CyberMitra Family Digital Safety Academy • India National Cyber Helpline: <strong>1930</strong> • Portal: <strong>cybercrime.gov.in</strong>
+    ${
+      useHi
+        ? 'CyberMitra परिवार डिजिटल सुरक्षा अकादमी • राष्ट्रीय साइबर हेल्पलाइन: <strong>1930</strong> • पोर्टल: <strong>cybercrime.gov.in</strong>'
+        : 'CyberMitra Family Digital Safety Academy • India National Cyber Helpline: <strong>1930</strong> • Portal: <strong>cybercrime.gov.in</strong>'
+    }
   </div>
 </body>
 </html>`;
@@ -158,8 +184,8 @@ app.get('/api/india-news', async (_req, res) => {
 });
 
 app.post('/api/analyze', async (req, res) => {
-  const { text } = req.body || {};
-  const result = await analyzeSuspiciousContent(text);
+  const { text, lang = 'en' } = req.body || {};
+  const result = await analyzeSuspiciousContent(text, lang);
   if (result.error) {
     return res.status(400).json(result);
   }
