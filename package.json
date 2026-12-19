@@ -1,0 +1,16 @@
+{
+  "name": "cybermitra-family-scam-academy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive platform helping younger generations educate parents, grandparents, and elders about online fraud in India.",
+  "scripts": {
+    "dev": "concurrently \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "start": "node server/index.js"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
